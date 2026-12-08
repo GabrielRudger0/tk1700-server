@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/ferro",
+  "features": ["riqueza:iron_upper_rico", "riqueza:iron_middle_rico", "riqueza:iron_small_rico"],
+  "step": "underground_ores"
+}

@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/pineapple",
+    "features":  "fruitsdelight:pineapple",
+    "step":  "vegetal_decoration"
+}

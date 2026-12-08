@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/diamante",
+  "features": ["riqueza:diamond_rico", "riqueza:diamond_medium_rico", "riqueza:diamond_large_rico", "riqueza:diamond_buried_rico"],
+  "step": "underground_ores"
+}

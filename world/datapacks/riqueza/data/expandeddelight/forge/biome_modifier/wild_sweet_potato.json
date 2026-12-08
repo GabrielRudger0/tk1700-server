@@ -1,0 +1,7 @@
+{
+    "type":  "expandeddelight:config_feature",
+    "config":  "sweet_potatoes",
+    "biomes":  "#riqueza:rico/wild_sweet_potato",
+    "features":  "expandeddelight:wild_sweet_potato_placed",
+    "step":  "vegetal_decoration"
+}

@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/blueberry",
+    "features":  "fruitsdelight:blueberry_bush",
+    "step":  "vegetal_decoration"
+}

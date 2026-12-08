@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#riqueza:grupo/neve",
+    "#riqueza:grupo/pantano",
+    "#riqueza:grupo/taiga"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/cobre",
+  "features": ["riqueza:copper_rico", "riqueza:copper_large_rico"],
+  "step": "underground_ores"
+}

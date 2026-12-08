@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/durian",
+    "features":  "fruitsdelight:tree/durian_tree",
+    "step":  "vegetal_decoration"
+}

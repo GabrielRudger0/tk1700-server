@@ -1,0 +1,6 @@
+{
+  "type": "farmersdelight:add_features_by_filter",
+  "allowed_biomes": "#riqueza:rico/cebola",
+  "features": "farmersdelight:patch_wild_onions",
+  "step": "vegetal_decoration"
+}

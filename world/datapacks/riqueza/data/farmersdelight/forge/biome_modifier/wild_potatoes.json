@@ -1,0 +1,6 @@
+{
+  "type": "farmersdelight:add_features_by_filter",
+  "allowed_biomes": "#riqueza:rico/batata",
+  "features": "farmersdelight:patch_wild_potatoes",
+  "step": "vegetal_decoration"
+}

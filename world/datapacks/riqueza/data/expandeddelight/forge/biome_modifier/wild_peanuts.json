@@ -1,0 +1,7 @@
+{
+    "type":  "expandeddelight:config_feature",
+    "config":  "peanuts",
+    "biomes":  "#riqueza:rico/wild_peanuts",
+    "features":  "expandeddelight:wild_peanuts_placed",
+    "step":  "vegetal_decoration"
+}

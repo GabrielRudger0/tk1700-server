@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": ["riqueza:coal_upper_pobre", "riqueza:coal_lower_pobre", "riqueza:iron_upper_pobre", "riqueza:iron_middle_pobre", "riqueza:iron_small_pobre", "riqueza:copper_pobre", "riqueza:copper_large_pobre", "riqueza:gold_pobre", "riqueza:gold_lower_pobre", "riqueza:gold_extra_pobre"],
+  "step": "underground_ores"
+}

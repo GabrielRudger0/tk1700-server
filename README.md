@@ -7,8 +7,8 @@ Minecraft 1.20.1, Forge 47.4.29, Java 17.
 2. A pasta `libraries` ja vem junto: nao precisa rodar o instalador do Forge.
 3. O `run.bat` usa o Java instalado; se nao abrir, confira o caminho do Java nele.
 4. O `eula.txt` ja vem aceito. Ao rodar o servidor voce concorda com o EULA da Mojang: https://aka.ms/MinecraftEULA
-5. Rode `sortear.bat`, ligue pelo `run.bat`, espere o Done, digite `stop`, rode `sortear.bat` de novo.
-6. Adicione os jogadores: `whitelist add <nick>`.
+5. O mundo atual vem junto. Para um mapa novo: `sortear.bat`, ligar pelo `run.bat`, Done, `stop`, `sortear.bat` de novo.
+6. `whitelist.json` e `ops.json` vem junto. Para novos jogadores: `whitelist add <nick>`.
 
 Memoria em `user_jvm_args.txt`.
 

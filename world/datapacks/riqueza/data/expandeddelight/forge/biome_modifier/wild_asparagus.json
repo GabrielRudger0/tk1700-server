@@ -1,0 +1,7 @@
+{
+    "type":  "expandeddelight:config_feature",
+    "config":  "asparagus",
+    "biomes":  "#riqueza:rico/wild_asparagus",
+    "features":  "expandeddelight:wild_asparagus_placed",
+    "step":  "vegetal_decoration"
+}

@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/mangosteen",
+    "features":  "fruitsdelight:tree/mangosteen_tree",
+    "step":  "vegetal_decoration"
+}

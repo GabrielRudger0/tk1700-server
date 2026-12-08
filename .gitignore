@@ -1,9 +1,6 @@
-world/
 mundos_antigos/
 logs/
 crash-reports/
-whitelist.json
-ops.json
 banned-*.json
 usercache.json
 usernamecache.json

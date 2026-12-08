@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/ouro",
+  "features": ["riqueza:gold_rico", "riqueza:gold_lower_rico", "riqueza:gold_extra_rico"],
+  "step": "underground_ores"
+}

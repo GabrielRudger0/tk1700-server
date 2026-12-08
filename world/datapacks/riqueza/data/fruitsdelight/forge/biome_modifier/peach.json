@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/peach",
+    "features":  "fruitsdelight:tree/peach_tree",
+    "step":  "vegetal_decoration"
+}

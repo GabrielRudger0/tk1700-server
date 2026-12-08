@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/esmeralda",
+  "features": ["riqueza:emerald_rico"],
+  "step": "underground_ores"
+}

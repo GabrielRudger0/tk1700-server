@@ -1,0 +1,7 @@
+{
+    "type":  "expandeddelight:config_feature",
+    "config":  "chili_peppers",
+    "biomes":  "#riqueza:rico/wild_chili_pepper",
+    "features":  "expandeddelight:wild_chili_pepper_placed",
+    "step":  "vegetal_decoration"
+}

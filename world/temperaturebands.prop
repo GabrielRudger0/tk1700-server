@@ -1,0 +1,25 @@
+#World-specific Temperature Bands settings. Do not edit!
+#Tue Dec 08 19:52:30 BRT 2026
+configBandSize=275
+configAlgo1BandVariance=32
+bandLimitUpperCount=0
+configClimateSamplerResolution=-2
+configAlgo1bandVarianceSteepness=0.2
+strongholdCalcRange=0
+configVanillaNoiseOverride=1
+configDistanceFunction=3
+bandLimitUpperValue=-1.0
+configGradeShift=-0.05
+configPosShift=0.0
+configTempRange=0.65
+configDimBlacklist=minecraft\:the_nether,minecraft\:the_end,
+bandLimitLowerCount=0
+configHumidityAlgorithm=0
+configAlgorithm=1
+configUseVerticalBands=false
+configDimBlacklistAsWhitelist=false
+configNoiseFactor=0.1
+strongholdCalcOverride=0
+humidityTempWeight=0.4
+climateSamplerShortcuts=true
+bandLimitLowerValue=-1.0

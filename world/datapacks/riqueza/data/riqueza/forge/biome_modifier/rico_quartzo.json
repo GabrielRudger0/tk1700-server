@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/quartzo",
+  "features": ["riqueza:quartzo_overworld"],
+  "step": "underground_ores"
+}

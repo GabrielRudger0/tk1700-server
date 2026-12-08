@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#riqueza:grupo/deserto",
+    "#riqueza:grupo/badlands",
+    "#riqueza:grupo/praia"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/lapis",
+  "features": ["riqueza:lapis_rico", "riqueza:lapis_buried_rico"],
+  "step": "underground_ores"
+}

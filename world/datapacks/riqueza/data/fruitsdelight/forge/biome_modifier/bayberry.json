@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/bayberry",
+    "features":  "fruitsdelight:tree/bayberry_tree",
+    "step":  "vegetal_decoration"
+}

@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/fig",
+    "features":  "fruitsdelight:tree/fig_tree",
+    "step":  "vegetal_decoration"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/carvao",
+  "features": ["riqueza:coal_upper_rico", "riqueza:coal_lower_rico"],
+  "step": "underground_ores"
+}

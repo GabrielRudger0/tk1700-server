@@ -1,0 +1,6 @@
+{
+    "type":  "farmersdelight:add_features_by_filter",
+    "allowed_biomes":  "#riqueza:rico/mini_melon",
+    "features":  "delightful:patch_mini_melon",
+    "step":  "vegetal_decoration"
+}

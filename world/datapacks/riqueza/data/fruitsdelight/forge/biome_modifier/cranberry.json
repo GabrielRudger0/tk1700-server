@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/cranberry",
+    "features":  "fruitsdelight:cranberry_bush",
+    "step":  "vegetal_decoration"
+}

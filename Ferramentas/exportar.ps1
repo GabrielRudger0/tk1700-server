@@ -1,6 +1,6 @@
 # exportar.ps1 - gera os pacotes do servidor e dos jogadores. Arquivo ASCII de proposito.
 # Saida: ..\..\Exportar\servidor, ..\..\Exportar\jogadores e um .zip de cada.
-# Nao leva: mundo, logs, listas de jogadores, banco do LuckPerms, resultado do sorteio.
+# Leva o mundo, whitelist e ops (repositorio privado). Nao leva: logs, banco do LuckPerms, resultado do sorteio.
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $srv = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -29,8 +29,8 @@ Limpar $pSrv
 New-Item -ItemType Directory -Force -Path (Join-Path $pSrv 'mods') | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soCliente } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pSrv 'mods') }
-foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png', 'Auxiliares', 'eula.txt', 'libraries') { Copiar $item $pSrv }
-foreach ($lixo in 'config\luckperms\libs', 'config\luckperms\luckperms-h2-v2.mv.db', 'config\luckperms\contexts.json', 'Ferramentas\ultimo_sorteio.txt', 'kubejs\README.txt', 'Auxiliares\OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.msi') {
+foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png', 'Auxiliares', 'eula.txt', 'libraries', 'whitelist.json', 'ops.json', 'world') { Copiar $item $pSrv }
+foreach ($lixo in 'config\luckperms\libs', 'config\luckperms\luckperms-h2-v2.mv.db', 'config\luckperms\contexts.json', 'Ferramentas\ultimo_sorteio.txt', 'kubejs\README.txt', 'world\session.lock', 'Auxiliares\OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.msi') {
   $p = Join-Path $pSrv $lixo
   if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -Confirm:$false }
 }
@@ -40,12 +40,9 @@ $caminhoJava = [regex]::Match($linhaJava, '^\s*"([^"]+)"').Groups[1].Value
 $forgeArgs = [regex]::Match($linhaJava, '@libraries\S+win_args\.txt').Value
 Gravar (Join-Path $pSrv 'run.bat') ("@echo off`ncd /d `"%~dp0`"`nset `"JAVA_TK=$caminhoJava`"`nif not exist `"%JAVA_TK%`" set `"JAVA_TK=java`"`n`"%JAVA_TK%`" @user_jvm_args.txt $forgeArgs %*`npause`n")
 Gravar (Join-Path $pSrv '.gitignore') @'
-world/
 mundos_antigos/
 logs/
 crash-reports/
-whitelist.json
-ops.json
 banned-*.json
 usercache.json
 usernamecache.json
@@ -67,8 +64,8 @@ Minecraft 1.20.1, Forge 47.4.29, Java 17.
 2. A pasta `libraries` ja vem junto: nao precisa rodar o instalador do Forge.
 3. O `run.bat` usa o Java instalado; se nao abrir, confira o caminho do Java nele.
 4. O `eula.txt` ja vem aceito. Ao rodar o servidor voce concorda com o EULA da Mojang: https://aka.ms/MinecraftEULA
-5. Rode `sortear.bat`, ligue pelo `run.bat`, espere o Done, digite `stop`, rode `sortear.bat` de novo.
-6. Adicione os jogadores: `whitelist add <nick>`.
+5. O mundo atual vem junto. Para um mapa novo: `sortear.bat`, ligar pelo `run.bat`, Done, `stop`, `sortear.bat` de novo.
+6. `whitelist.json` e `ops.json` vem junto. Para novos jogadores: `whitelist add <nick>`.
 
 Memoria em `user_jvm_args.txt`.
 

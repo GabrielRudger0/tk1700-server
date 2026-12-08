@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/hamimelon",
+    "features":  "fruitsdelight:hamimelon",
+    "step":  "vegetal_decoration"
+}

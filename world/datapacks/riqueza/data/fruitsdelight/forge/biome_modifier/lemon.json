@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/lemon",
+    "features":  "fruitsdelight:lemon_tree",
+    "step":  "vegetal_decoration"
+}

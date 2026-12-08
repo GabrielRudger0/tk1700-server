@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/redstone",
+  "features": ["riqueza:redstone_rico", "riqueza:redstone_lower_rico"],
+  "step": "underground_ores"
+}

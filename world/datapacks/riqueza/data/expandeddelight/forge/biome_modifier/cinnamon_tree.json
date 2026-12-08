@@ -1,0 +1,7 @@
+{
+    "type":  "expandeddelight:config_feature",
+    "config":  "cinnamon_trees",
+    "biomes":  "#riqueza:rico/cinnamon_tree",
+    "features":  "expandeddelight:cinnamon_tree_placed",
+    "step":  "vegetal_decoration"
+}

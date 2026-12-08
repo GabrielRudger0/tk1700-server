@@ -1,0 +1,6 @@
+{
+    "type":  "forge:add_features",
+    "biomes":  "#riqueza:rico/apple",
+    "features":  "fruitsdelight:tree/apple_tree",
+    "step":  "vegetal_decoration"
+}

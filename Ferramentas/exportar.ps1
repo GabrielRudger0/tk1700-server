@@ -79,12 +79,17 @@ New-Item -ItemType Directory -Force -Path (Join-Path $pCli 'mods'), (Join-Path $
 Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soServidor } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'mods') }
 Copy-Item -LiteralPath (Join-Path $srv 'config\inventory_lock-common.toml') -Destination (Join-Path $pCli 'config')
+# instaladores (o .msi do Java passa de 100 MB: vai so no zip)
+New-Item -ItemType Directory -Force -Path (Join-Path $pCli 'Auxiliares') | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $srv 'Auxiliares') -File | Where-Object { $_.Name -notmatch 'OpenJDK25' } |
+  ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'Auxiliares') }
+Gravar (Join-Path $pCli '.gitignore') "Auxiliares/*.msi`n"
 Gravar (Join-Path $pCli '.gitattributes') "* -text`n*.jar binary`n"
 Gravar (Join-Path $pCli 'README.md') @'
 # Totalen Krieg 1700 - como entrar
 
 1. No launcher oficial, abra o Minecraft 1.20.1 uma vez e feche.
-2. Instale o Forge 1.20.1 - 47.4.29 (instalador no site oficial do Forge, opcao "Install client").
+2. Instale o Forge: abra `Auxiliares\forge-1.20.1-47.4.29-installer.jar`, marque "Install client" e confirme. Se o arquivo nao abrir, instale antes o Java 17 (no zip esta em `Auxiliares`; pelo GitHub, baixe o Temurin 17 em https://adoptium.net).
 3. Aperte Windows+R, digite `%appdata%\.minecraft` e abra.
 4. Se ja existir a pasta `mods`, renomeie para `mods_antigos`.
 5. Copie para dentro de `.minecraft` as pastas `mods` e `config` deste pacote.

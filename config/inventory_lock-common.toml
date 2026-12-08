@@ -1,0 +1,9 @@
+
+#Inventory Lock Mod Configuration
+[general]
+	#The number of available inventory slots at the start of the game (Min: 0, Max: 36).
+	#Players cannot use slots beyond this number until they unlock them.
+	#Default is 9 (only the hotbar is unlocked).
+	#Range: 0 ~ 36
+	initial_unlocked_slots = 18
+

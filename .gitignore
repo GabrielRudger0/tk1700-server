@@ -1,0 +1,15 @@
+world/
+mundos_antigos/
+logs/
+crash-reports/
+libraries/
+whitelist.json
+ops.json
+banned-*.json
+usercache.json
+usernamecache.json
+eula.txt
+config/luckperms/libs/
+config/luckperms/*.db
+Ferramentas/ultimo_sorteio.txt
+*.bak_*

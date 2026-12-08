@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#totalen_spoil:perishable",
+    "#totalen_spoil:standard",
+    "#totalen_spoil:prepared",
+    "#totalen_spoil:preserved",
+    "#totalen_spoil:tomato"
+  ]
+}

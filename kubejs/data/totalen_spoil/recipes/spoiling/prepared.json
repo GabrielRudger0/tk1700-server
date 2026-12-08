@@ -1,0 +1,7 @@
+{
+  "type": "spoiled:spoil_recipe",
+  "ingredient": { "tag": "totalen_spoil:prepared" },
+  "result": { "item": "minecraft:rotten_flesh" },
+  "spoiltime": 120,
+  "priority": 10
+}

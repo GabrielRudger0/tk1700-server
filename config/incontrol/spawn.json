@@ -1,0 +1,19 @@
+[
+  {
+    "hostile": true,
+    "result": "deny"
+  },
+  {
+    "mob": [
+      "minecraft:phantom",
+      "minecraft:slime",
+      "minecraft:magma_cube",
+      "minecraft:hoglin",
+      "minecraft:piglin_brute"
+    ],
+    "result": "deny"
+  },
+  {
+    "result": "default"
+  }
+]

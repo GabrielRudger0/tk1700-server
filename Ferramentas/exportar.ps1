@@ -1,0 +1,102 @@
+# exportar.ps1 - gera os pacotes do servidor e dos jogadores. Arquivo ASCII de proposito.
+# Saida: ..\..\Exportar\servidor, ..\..\Exportar\jogadores e um .zip de cada.
+# Nao leva: mundo, logs, listas de jogadores, banco do LuckPerms, resultado do sorteio.
+$ErrorActionPreference = 'Stop'
+$utf8 = New-Object System.Text.UTF8Encoding $false
+$srv = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+$saida = Join-Path (Split-Path $srv) 'Exportar'
+
+$soCliente = '^embeddium'                          # nao vai no pacote do servidor
+$soServidor = '^(LuckPerms|spark-|SimpleBackups)'  # nao vai no pacote dos jogadores
+
+function Limpar([string]$pasta) {
+  New-Item -ItemType Directory -Force -Path $pasta | Out-Null
+  # preserva a pasta .git do repositorio
+  Get-ChildItem -LiteralPath $pasta -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -Confirm:$false }
+}
+function Copiar([string]$rel, [string]$destino) {
+  $de = Join-Path $srv $rel
+  if (-not (Test-Path -LiteralPath $de)) { return }
+  $para = Join-Path $destino $rel
+  New-Item -ItemType Directory -Force -Path (Split-Path $para) | Out-Null
+  Copy-Item -LiteralPath $de -Destination $para -Recurse -Force
+}
+function Gravar([string]$arquivo, [string]$texto) { [System.IO.File]::WriteAllText($arquivo, ($texto -replace "`r?`n", "`r`n"), $utf8) }
+
+# ---------- servidor ----------
+$pSrv = Join-Path $saida 'servidor'
+Limpar $pSrv
+New-Item -ItemType Directory -Force -Path (Join-Path $pSrv 'mods') | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soCliente } |
+  ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pSrv 'mods') }
+foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png') { Copiar $item $pSrv }
+foreach ($lixo in 'config\luckperms\libs', 'config\luckperms\luckperms-h2-v2.mv.db', 'config\luckperms\contexts.json', 'Ferramentas\ultimo_sorteio.txt', 'kubejs\README.txt') {
+  $p = Join-Path $pSrv $lixo
+  if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -Confirm:$false }
+}
+Gravar (Join-Path $pSrv '.gitignore') @'
+world/
+mundos_antigos/
+logs/
+crash-reports/
+libraries/
+whitelist.json
+ops.json
+banned-*.json
+usercache.json
+usernamecache.json
+eula.txt
+config/luckperms/libs/
+config/luckperms/*.db
+Ferramentas/ultimo_sorteio.txt
+*.bak_*
+'@
+Gravar (Join-Path $pSrv '.gitattributes') "* -text`n*.jar binary`n"
+Gravar (Join-Path $pSrv 'README.md') @'
+# Totalen Krieg 1700 - servidor
+
+Minecraft 1.20.1, Forge 47.4.29, Java 17.
+
+## Instalar em outro computador
+1. Instale o Java 17.
+2. Baixe o instalador do Forge 1.20.1-47.4.29 e rode: `java -jar forge-1.20.1-47.4.29-installer.jar --installServer` nesta pasta.
+3. O instalador cria um `run.bat`: mantenha o deste repositorio e confira nele o caminho do Java.
+4. Aceite o EULA (crie `eula.txt` com `eula=true`).
+5. Rode `sortear.bat`, ligue pelo `run.bat`, espere o Done, digite `stop`, rode `sortear.bat` de novo.
+6. Adicione os jogadores: `whitelist add <nick>`.
+
+Memoria em `user_jvm_args.txt`.
+
+Repositorio privado: os arquivos .jar pertencem aos autores dos mods.
+'@
+
+# ---------- jogadores ----------
+$pCli = Join-Path $saida 'jogadores'
+Limpar $pCli
+New-Item -ItemType Directory -Force -Path (Join-Path $pCli 'mods'), (Join-Path $pCli 'config') | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soServidor } |
+  ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'mods') }
+Copy-Item -LiteralPath (Join-Path $srv 'config\inventory_lock-common.toml') -Destination (Join-Path $pCli 'config')
+Gravar (Join-Path $pCli '.gitattributes') "* -text`n*.jar binary`n"
+Gravar (Join-Path $pCli 'COMO_INSTALAR.md') @'
+# Totalen Krieg 1700 - como entrar
+
+1. No launcher oficial, abra o Minecraft 1.20.1 uma vez e feche.
+2. Instale o Forge 1.20.1 - 47.4.29 (instalador no site oficial do Forge, opcao "Install client").
+3. Aperte Windows+R, digite `%appdata%\.minecraft` e abra.
+4. Se ja existir a pasta `mods`, renomeie para `mods_antigos`.
+5. Copie para dentro de `.minecraft` as pastas `mods` e `config` deste pacote.
+6. No launcher: Instalacoes > perfil do Forge > Mais opcoes. Em "Argumentos da JVM", use -Xmx4G (3G se o PC tiver 8 GB).
+7. Envie seu nick para entrar na lista de acesso e peca o endereco do servidor.
+8. Na primeira entrada, esteja com a mao vazia.
+'@
+
+# ---------- zips ----------
+foreach ($nome in 'servidor', 'jogadores') {
+  $zip = Join-Path $saida "TotalenKrieg1700_$nome.zip"
+  if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -Confirm:$false }
+  $itens = Get-ChildItem -LiteralPath (Join-Path $saida $nome) -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object { $_.FullName }
+  Compress-Archive -LiteralPath $itens -DestinationPath $zip
+  Write-Host ("{0}: {1:N0} MB, {2} mods" -f $zip, ((Get-Item -LiteralPath $zip).Length / 1MB), @(Get-ChildItem -LiteralPath (Join-Path $saida "$nome\mods") -Filter *.jar).Count)
+}
+Write-Host "Pronto."

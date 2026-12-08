@@ -1,0 +1,18 @@
+{
+  "values": [
+    {"id": "farmersdelight:cabbage", "required": false},
+    {"id": "farmersdelight:cabbage_leaf", "required": false},
+    {"id": "farmersdelight:onion", "required": false},
+    {"id": "farmersdelight:pumpkin_slice", "required": false},
+    {"id": "farmersdelight:fruit_salad", "required": false},
+    {"id": "farmersdelight:mixed_salad", "required": false},
+    {"id": "farmersdelight:tomato_sauce", "required": false},
+    {"id": "farmersdelight:cooked_rice", "required": false},
+    {"id": "farmersdelight:melon_popsicle", "required": false},
+    {"id": "farmersdelight:apple_pie_slice", "required": false},
+    {"id": "farmersdelight:chocolate_pie_slice", "required": false},
+    {"id": "farmersdelight:pumpkin_pie_slice", "required": false},
+    {"id": "farmersdelight:cake_slice", "required": false},
+    {"id": "farmersdelight:fried_egg", "required": false}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "values": [
+    {"id": "minecraft:cookie", "required": false},
+    {"id": "minecraft:dried_kelp", "required": false},
+    {"id": "minecraft:honey_bottle", "required": false},
+    {"id": "farmersdelight:smoked_ham", "required": false},
+    {"id": "farmersdelight:honey_cookie", "required": false},
+    {"id": "farmersdelight:sweet_berry_cookie", "required": false}
+  ]
+}

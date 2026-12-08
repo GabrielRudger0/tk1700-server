@@ -1,0 +1,138 @@
+
+#Cargo placement rules. Existing cargo can always be removed or transferred.
+[cargo]
+	#BLACKLIST rejects matching blocks; WHITELIST only accepts matching blocks.
+	#Only the selected list is used. Multi-block structures and the disallowed cargo item tag remain forbidden.
+	#Allowed Values: BLACKLIST, WHITELIST
+	listMode = "BLACKLIST"
+	#Blocks rejected in BLACKLIST mode.
+	#Entries accept block IDs (minecraft:stone), namespace wildcards (tm_wagon:*), or block tags (#minecraft:logs).
+	#The default excludes all blocks from this mod, including future wagon parts.
+	blacklist = ["tm_wagon:*"]
+	#Blocks accepted in WHITELIST mode. An empty list rejects all new cargo.
+	#Uses the same block ID, namespace wildcard, and block tag syntax as the blacklist.
+	whitelist = []
+
+#Server-authoritative speed limits in blocks per second (20 game ticks per second).
+#Ordinary wagon forward and reverse limits are not reduced by cargo. Cargo reduces only the sprint bonus.
+#The compact handcart starts at walking speed (4.317) or native player sprint speed (5.6121), and applies the slot penalty to both.
+[speed]
+
+	[speed.small]
+		#Ordinary maximum forward speed, in blocks per second.
+		#Range: 0.2 ~ 10.0
+		forward = 5.616
+		#Maximum reverse speed, in blocks per second. Sprint never increases reverse speed.
+		#Range: 0.05 ~ 4.0
+		reverse = 1.404
+
+	[speed.long]
+		#Ordinary maximum forward speed, in blocks per second.
+		#Range: 0.2 ~ 10.0
+		forward = 4.68
+		#Maximum reverse speed, in blocks per second. Sprint never increases reverse speed.
+		#Range: 0.05 ~ 4.0
+		reverse = 1.17
+
+	[speed.wide]
+		#Ordinary maximum forward speed, in blocks per second.
+		#Range: 0.2 ~ 10.0
+		forward = 3.744
+		#Maximum reverse speed, in blocks per second. Sprint never increases reverse speed.
+		#Range: 0.05 ~ 4.0
+		reverse = 0.936
+
+#Sprint limit = max(base * minimumMultiplier, base * multiplier - occupiedSlots * penaltyPerOccupiedSlot * teamPenalty).
+#teamPenalty is draftTeam.cargoSpeedPenaltyMultiplier with two attached draft animals, otherwise 1.
+#A straw mat occupies three slots; a sleeping bag occupies two; a stool or cargo block occupies one.
+#Container contents and passengers add no slots.
+[boost]
+	#Empty-wagon sprint multiplier relative to this body's ordinary forward limit.
+	#Range: 1.0 ~ 2.5
+	multiplier = 1.8
+	#Absolute sprint speed penalty per occupied slot, in blocks per second; equal for every body size.
+	#With one draft animal, default 0.234 gives a full 12-slot long wagon a 1.2x sprint limit.
+	#Two attached draft animals scale this deduction by draftTeam.cargoSpeedPenaltyMultiplier. Zero disables the penalty.
+	#The compact handcart uses this deduction for walking and player sprinting, with a floor of 60 percent of the respective unloaded speed.
+	#Range: 0.0 ~ 2.5
+	penaltyPerOccupiedSlot = 0.234
+	#Minimum sprint multiplier; cannot reduce speed below ordinary speed.
+	#Values above multiplier are effectively clamped to multiplier.
+	#Range: 1.0 ~ 2.5
+	minimumMultiplier = 1.0
+
+#Benefits for a double-horse hitch with both living draft animals actually attached.
+#The shafts alone grant no bonus. Cargo changes and horse detachment take effect on the next driving tick.
+#Ordinary speeds, empty-wagon sprint limits, braking, coasting and manual pushing remain unchanged.
+[draftTeam]
+	#Multiplier of forward and reverse propulsion acceleration after applying the cargo occupancy tier.
+	#Default 1.2 gives a two-animal team 20 percent more acceleration. Set to 1 to disable.
+	#Range: 1.0 ~ 2.0
+	accelerationMultiplier = 1.2
+	#Multiplier of the per-occupied-slot sprint speed deduction for a two-animal team.
+	#Default 0.85 reduces the deduction by 15 percent, rather than increasing the total speed by 15 percent.
+	#The ordinary-speed floor still applies. Set to 1 to disable the reduction.
+	#Range: 0.5 ~ 1.0
+	cargoSpeedPenaltyMultiplier = 0.85
+
+#Propulsion reference acceleration in blocks per second squared; shared by all body sizes.
+#Each occupancy tier multiplies this reference directly, not the unloaded acceleration.
+#Cargo does not weaken coasting deceleration or the reverse-key brake.
+[acceleration]
+	#Forward reference acceleration before applying the occupancy multiplier.
+	#Range: 0.1 ~ 20.0
+	forwardReference = 3.9
+	#Reverse reference acceleration before applying the same occupancy multiplier.
+	#Range: 0.1 ~ 10.0
+	reverseReference = 1.95
+	#Reference multiplier below the first cargo occupancy threshold.
+	#Range: 0.05 ~ 3.0
+	unloadedMultiplier = 1.3
+	#Deceleration when coasting or exceeding a reduced speed limit, in blocks per second squared.
+	#Range: 0.2 ~ 40.0
+	coastingDeceleration = 3.3428571428571434
+	#Deceleration when pressing the opposite direction, in blocks per second squared; stop before reversing.
+	#Range: 0.5 ~ 80.0
+	brakingDeceleration = 13.371428571428574
+
+	#Tier starts at or above this occupied percentage, using this body's actual slot capacity.
+	#Thresholds are effectively clamped to nondecreasing order; the highest matching tier wins.
+	#Multipliers are effectively clamped to the previous tier so loading cannot increase acceleration.
+	[acceleration.lightLoad]
+		#Occupied percentage required for this tier, inclusive.
+		#Range: 1 ~ 100
+		thresholdPercent = 30
+		#Multiplier of forwardReference and reverseReference, not of unloaded acceleration.
+		#Range: 0.05 ~ 3.0
+		multiplier = 1.1
+
+	#Tier starts at or above this occupied percentage, using this body's actual slot capacity.
+	#Thresholds are effectively clamped to nondecreasing order; the highest matching tier wins.
+	#Multipliers are effectively clamped to the previous tier so loading cannot increase acceleration.
+	[acceleration.mediumLoad]
+		#Occupied percentage required for this tier, inclusive.
+		#Range: 1 ~ 100
+		thresholdPercent = 60
+		#Multiplier of forwardReference and reverseReference, not of unloaded acceleration.
+		#Range: 0.05 ~ 3.0
+		multiplier = 0.9
+
+	#Tier starts at or above this occupied percentage, using this body's actual slot capacity.
+	#Thresholds are effectively clamped to nondecreasing order; the highest matching tier wins.
+	#Multipliers are effectively clamped to the previous tier so loading cannot increase acceleration.
+	[acceleration.fullLoad]
+		#Occupied percentage required for this tier, inclusive.
+		#Range: 1 ~ 100
+		thresholdPercent = 100
+		#Multiplier of forwardReference and reverseReference, not of unloaded acceleration.
+		#Range: 0.05 ~ 3.0
+		multiplier = 0.6
+
+#Coachman's Handbook settings.
+[handbook]
+	#Give each player a handbook when they log in without a recorded previous gift.
+	#Requires Patchouli. Players in existing worlds also receive one after the mod is added.
+	#Reconnects and respawns never grant another copy after receipt.
+	#Disabled logins do not count as receipt; enabling this option later permits the gift.
+	giveOnFirstJoin = true
+

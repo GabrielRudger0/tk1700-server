@@ -1,0 +1,7 @@
+{
+  "type": "spoiled:spoil_recipe",
+  "ingredient": { "tag": "totalen_spoil:tomato" },
+  "result": { "item": "farmersdelight:rotten_tomato" },
+  "spoiltime": 60,
+  "priority": 10
+}

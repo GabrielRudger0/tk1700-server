@@ -29,17 +29,21 @@ Limpar $pSrv
 New-Item -ItemType Directory -Force -Path (Join-Path $pSrv 'mods') | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soCliente } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pSrv 'mods') }
-foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png', 'Auxiliares', 'eula.txt') { Copiar $item $pSrv }
+foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png', 'Auxiliares', 'eula.txt', 'libraries') { Copiar $item $pSrv }
 foreach ($lixo in 'config\luckperms\libs', 'config\luckperms\luckperms-h2-v2.mv.db', 'config\luckperms\contexts.json', 'Ferramentas\ultimo_sorteio.txt', 'kubejs\README.txt', 'Auxiliares\OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.msi') {
   $p = Join-Path $pSrv $lixo
   if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -Confirm:$false }
 }
+# run.bat portatil: usa o caminho deste PC se existir; senao, o Java do sistema
+$linhaJava = Get-Content -LiteralPath (Join-Path $srv 'run.bat') | Where-Object { $_ -match 'win_args' } | Select-Object -First 1
+$caminhoJava = [regex]::Match($linhaJava, '^\s*"([^"]+)"').Groups[1].Value
+$forgeArgs = [regex]::Match($linhaJava, '@libraries\S+win_args\.txt').Value
+Gravar (Join-Path $pSrv 'run.bat') ("@echo off`ncd /d `"%~dp0`"`nset `"JAVA_TK=$caminhoJava`"`nif not exist `"%JAVA_TK%`" set `"JAVA_TK=java`"`n`"%JAVA_TK%`" @user_jvm_args.txt $forgeArgs %*`npause`n")
 Gravar (Join-Path $pSrv '.gitignore') @'
 world/
 mundos_antigos/
 logs/
 crash-reports/
-libraries/
 whitelist.json
 ops.json
 banned-*.json
@@ -60,8 +64,8 @@ Minecraft 1.20.1, Forge 47.4.29, Java 17.
 
 ## Instalar em outro computador
 1. Instale o Java 17 (Temurin 17). O instalador vem no zip, em `Auxiliares`; no GitHub ele nao esta, baixe em [https://adoptium.net](https://adoptium.net/pt-BR/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.21.1%252B2%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.msi&vendor=Adoptium&checksum=28ef9ba7e252c9b16534694a070e0810fdcc7cdb26b72e7b1663c42f6453d45d)
-2. Nesta pasta, rode: `java -jar Auxiliares\forge-1.20.1-47.4.29-installer.jar --installServer`
-3. O instalador cria um `run.bat`: mantenha o deste repositorio e confira nele o caminho do Java.
+2. A pasta `libraries` ja vem junto: nao precisa rodar o instalador do Forge.
+3. O `run.bat` usa o Java instalado; se nao abrir, confira o caminho do Java nele.
 4. O `eula.txt` ja vem aceito. Ao rodar o servidor voce concorda com o EULA da Mojang: https://aka.ms/MinecraftEULA
 5. Rode `sortear.bat`, ligue pelo `run.bat`, espere o Done, digite `stop`, rode `sortear.bat` de novo.
 6. Adicione os jogadores: `whitelist add <nick>`.

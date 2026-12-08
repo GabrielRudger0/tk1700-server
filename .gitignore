@@ -2,7 +2,6 @@ world/
 mundos_antigos/
 logs/
 crash-reports/
-libraries/
 whitelist.json
 ops.json
 banned-*.json

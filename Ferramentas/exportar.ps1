@@ -1,5 +1,5 @@
 # exportar.ps1 - gera os pacotes do servidor e dos jogadores. Arquivo ASCII de proposito.
-# Saida: ..\..\Exportar\servidor, ..\..\Exportar\jogadores e um .zip de cada.
+# Saida: ..\..\Exportar\servidor e ..\..\Exportar\jogadores (sem zip).
 # Leva o mundo, whitelist e ops (repositorio privado). Nao leva: logs, banco do LuckPerms, resultado do sorteio.
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -97,12 +97,4 @@ Gravar (Join-Path $pCli 'README.md') @'
 7. Na primeira entrada, esteja com a mao vazia.
 '@
 
-# ---------- zips ----------
-foreach ($nome in 'servidor', 'jogadores') {
-  $zip = Join-Path $saida "TotalenKrieg1700_$nome.zip"
-  if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -Confirm:$false }
-  $itens = Get-ChildItem -LiteralPath (Join-Path $saida $nome) -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object { $_.FullName }
-  Compress-Archive -LiteralPath $itens -DestinationPath $zip
-  Write-Host ("{0}: {1:N0} MB, {2} mods" -f $zip, ((Get-Item -LiteralPath $zip).Length / 1MB), @(Get-ChildItem -LiteralPath (Join-Path $saida "$nome\mods") -Filter *.jar).Count)
-}
 Write-Host "Pronto."

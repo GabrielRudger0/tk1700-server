@@ -80,7 +80,7 @@ Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object 
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'mods') }
 Copy-Item -LiteralPath (Join-Path $srv 'config\inventory_lock-common.toml') -Destination (Join-Path $pCli 'config')
 Gravar (Join-Path $pCli '.gitattributes') "* -text`n*.jar binary`n"
-Gravar (Join-Path $pCli 'COMO_INSTALAR.md') @'
+Gravar (Join-Path $pCli 'README.md') @'
 # Totalen Krieg 1700 - como entrar
 
 1. No launcher oficial, abra o Minecraft 1.20.1 uma vez e feche.

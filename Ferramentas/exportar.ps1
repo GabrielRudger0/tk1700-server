@@ -29,7 +29,7 @@ Limpar $pSrv
 New-Item -ItemType Directory -Force -Path (Join-Path $pSrv 'mods') | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soCliente } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pSrv 'mods') }
-foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png', 'Auxiliares') { Copiar $item $pSrv }
+foreach ($item in 'config', 'defaultconfigs', 'kubejs', 'Ferramentas', 'run.bat', 'run.sh', 'sortear.bat', 'exportar.bat', 'user_jvm_args.txt', 'server.properties', 'server-icon.png', 'Auxiliares', 'eula.txt') { Copiar $item $pSrv }
 foreach ($lixo in 'config\luckperms\libs', 'config\luckperms\luckperms-h2-v2.mv.db', 'config\luckperms\contexts.json', 'Ferramentas\ultimo_sorteio.txt', 'kubejs\README.txt', 'Auxiliares\OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.msi') {
   $p = Join-Path $pSrv $lixo
   if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -Confirm:$false }
@@ -45,7 +45,6 @@ ops.json
 banned-*.json
 usercache.json
 usernamecache.json
-eula.txt
 config/luckperms/libs/
 config/luckperms/*.db
 Ferramentas/ultimo_sorteio.txt
@@ -63,7 +62,7 @@ Minecraft 1.20.1, Forge 47.4.29, Java 17.
 1. Instale o Java 17 (Temurin 17). O instalador vem no zip, em `Auxiliares`; no GitHub ele nao esta, baixe em https://adoptium.net
 2. Nesta pasta, rode: `java -jar Auxiliares\forge-1.20.1-47.4.29-installer.jar --installServer`
 3. O instalador cria um `run.bat`: mantenha o deste repositorio e confira nele o caminho do Java.
-4. Aceite o EULA (crie `eula.txt` com `eula=true`).
+4. O `eula.txt` ja vem aceito. Ao rodar o servidor voce concorda com o EULA da Mojang: https://aka.ms/MinecraftEULA
 5. Rode `sortear.bat`, ligue pelo `run.bat`, espere o Done, digite `stop`, rode `sortear.bat` de novo.
 6. Adicione os jogadores: `whitelist add <nick>`.
 

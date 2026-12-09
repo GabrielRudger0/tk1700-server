@@ -12,6 +12,7 @@
 #   raros  (overworld): diamante, redstone, lapis, esmeralda -> ricos em 2 grupos, ausentes nos demais
 #   sal (mod Salt) e 7 culturas do Farmer's Delight -> so aparecem nos grupos sorteados
 #   quartzo (Nether fechado): gerado no overworld como recurso raro
+#   pedra luminosa, blackstone e shroomlight (Nether fechado): idem, raros no subsolo
 #
 # ATENCAO: o arquivo e ASCII de proposito (sem acentos), para o PowerShell 5.1 ler certo.
 
@@ -114,10 +115,10 @@ $ricos = [ordered]@{}   # recurso -> grupos
 # ORDEM DO SORTEIO: o equilibrio entre grupos depende de quem foi sorteado antes.
 # Para um recurso novo NAO alterar os antigos, acrescente-o ao FINAL desta lista.
 # (recursos de $minerios/$raros que faltarem aqui entram no final, em ordem alfabetica)
-$ordemGeral = @('carvao','ferro','cobre','ouro','diamante','redstone','lapis','esmeralda','sal','quartzo')
+$ordemGeral = @('carvao','ferro','cobre','ouro','diamante','redstone','lapis','esmeralda','sal','quartzo','pedra_luminosa','blackstone','shroomlight')
 $ordemGeral += @(($minerios.Keys + $raros.Keys) | Where-Object { $ordemGeral -notcontains $_ } | Sort-Object)
 foreach ($m in $ordemGeral) {
-  $k = if ($raros.Contains($m) -or $m -eq 'quartzo') { $GruposRaros } else { $GruposPorRecurso }
+  $k = if ($raros.Contains($m) -or @('quartzo','pedra_luminosa','blackstone','shroomlight') -contains $m) { $GruposRaros } else { $GruposPorRecurso }
   $ricos[$m] = Escolher $m $todos $k $cargaGeral
 }
 # culturas: contador proprio, compartilhado entre elas, para nenhum grupo acumular todas
@@ -232,6 +233,38 @@ Gravar 'data\riqueza\worldgen\placed_feature\quartzo_overworld.json' @"
 }
 "@
 EscreverPobres 'rico_quartzo' '#riqueza:rico/quartzo' @('riqueza:quartzo_overworld')
+
+# blocos do Nether trazidos ao overworld (Nether fechado), so nos grupos sorteados
+function EscreverBlocoNether([string]$rec, [string]$bloco, [int]$tam, [int]$qtd, [int]$min, [int]$max) {
+  Gravar "data\riqueza\worldgen\configured_feature\${rec}_overworld.json" @"
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": $tam,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      { "target": { "predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables" }, "state": { "Name": "$bloco" } },
+      { "target": { "predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables" }, "state": { "Name": "$bloco" } }
+    ]
+  }
+}
+"@
+  Gravar "data\riqueza\worldgen\placed_feature\${rec}_overworld.json" @"
+{
+  "feature": "riqueza:${rec}_overworld",
+  "placement": [
+    { "type": "minecraft:count", "count": $qtd },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:height_range", "height": { "type": "minecraft:trapezoid", "min_inclusive": { "absolute": $min }, "max_inclusive": { "absolute": $max } } },
+    { "type": "minecraft:biome" }
+  ]
+}
+"@
+  EscreverPobres "rico_$rec" "#riqueza:rico/$rec" @("riqueza:${rec}_overworld")
+}
+EscreverBlocoNether 'pedra_luminosa' 'minecraft:glowstone' 6 3 -48 32
+EscreverBlocoNether 'blackstone' 'minecraft:blackstone' 33 2 -32 64
+EscreverBlocoNether 'shroomlight' 'minecraft:shroomlight' 4 2 -56 16
 
 # sal: o mod usa a tag salt:has_rock_salt_deposits; substituimos o conteudo dela
 Gravar 'data\salt\tags\worldgen\biome\has_rock_salt_deposits.json' "{`n  `"replace`": true,`n  `"values`": [ `"#riqueza:rico/sal`" ]`n}`n"

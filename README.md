@@ -1,15 +1,246 @@
-# Totalen Krieg 1700 - servidor
+# 🛡️ Totalen Krieg 1700 — Servidor
 
-Minecraft 1.20.1, Forge 47.4.29, Java 17.
+> Pacote completo do servidor dedicado: mods, configurações, scripts de regras próprias, mundo e ferramentas para sortear um mapa novo com recursos distribuídos por bioma.
 
-## Instalar em outro computador
-1. Instale o Java 17 (Temurin 17). O instalador vem no zip, em `Auxiliares`; no GitHub ele nao esta, baixe em [https://adoptium.net](https://adoptium.net/pt-BR/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.21.1%252B2%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.msi&vendor=Adoptium&checksum=28ef9ba7e252c9b16534694a070e0810fdcc7cdb26b72e7b1663c42f6453d45d)
-2. A pasta `libraries` ja vem junto: nao precisa rodar o instalador do Forge.
-3. O `run.bat` usa o Java instalado; se nao abrir, confira o caminho do Java nele.
-4. O `eula.txt` ja vem aceito. Ao rodar o servidor voce concorda com o EULA da Mojang: https://aka.ms/MinecraftEULA
-5. O mundo atual vem junto. Para um mapa novo: `sortear.bat`, ligar pelo `run.bat`, Done, `stop`, `sortear.bat` de novo.
-6. `whitelist.json` e `ops.json` vem junto. Para novos jogadores: `whitelist add <nick>`.
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62b47a?style=for-the-badge)
+![Forge](https://img.shields.io/badge/Forge-47.4.29-e04e2b?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-17-f89820?style=for-the-badge)
+![Mods](https://img.shields.io/badge/Mods-55-blue?style=for-the-badge)
+![Jogadores](https://img.shields.io/badge/Jogadores-10-8a2be2?style=for-the-badge)
+![Acesso](https://img.shields.io/badge/Acesso-Whitelist-red?style=for-the-badge)
 
-Memoria em `user_jvm_args.txt`.
+> 🔒 Repositório privado: os arquivos `.jar` pertencem aos autores dos mods.
+> Para o pacote dos jogadores, veja o [tk1700-modpack](https://github.com/GabrielRudger0/tk1700-modpack) e o opcional [tk1700-modpack-complementares](https://github.com/GabrielRudger0/tk1700-modpack-complementares).
 
-Repositorio privado: os arquivos .jar pertencem aos autores dos mods.
+---
+
+## 🚀 Instalar em outro computador
+
+1. Instale o **Java 17** (Temurin 17). O instalador vem no zip, em `Auxiliares`; no GitHub ele não está, baixe em [adoptium.net](https://adoptium.net).
+2. A pasta `libraries` já vem junto: **não precisa** rodar o instalador do Forge.
+3. O `run.bat` usa o Java instalado; se não abrir, confira o caminho do Java nele.
+4. O `eula.txt` já vem aceito. Ao rodar o servidor você concorda com o [EULA da Mojang](https://aka.ms/MinecraftEULA).
+5. O **mundo atual** vem junto. Para um mapa novo, veja [Sortear um mundo novo](#-sortear-um-mundo-novo).
+6. `whitelist.json` e `ops.json` vêm junto. Para novos jogadores: `whitelist add <nick>`.
+7. Ligue com o **`run.bat`** (Windows) ou `run.sh` (Linux) e espere o `Done`. Para desligar, digite `stop`.
+
+---
+
+## 📁 O que tem no repositório
+
+| Pasta / arquivo | Para quê |
+|---|---|
+| `mods/` | 55 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
+| `config/` | Configuração de cada mod |
+| `defaultconfigs/` | Padrões aplicados a mundos novos (Open Parties and Claims, Spice of Life) |
+| `kubejs/` | Regras próprias em JavaScript e datapacks (fome, peso, apodrecimento, borda) |
+| `world/` | O mundo atual, com o datapack `riqueza` e as `serverconfig` |
+| `Ferramentas/` | Scripts de sorteio de mundo e de exportação |
+| `Auxiliares/` | Instalador do Forge 1.20.1-47.4.29 |
+| `libraries/` | Bibliotecas do Forge (~160 MB), já prontas |
+| `run.bat` · `run.sh` | Iniciar o servidor |
+| `sortear.bat` | Criar um mundo novo com recursos sorteados |
+| `exportar.bat` | Gerar os pacotes do servidor e dos jogadores |
+| `user_jvm_args.txt` | Memória e flags do Java |
+| `server.properties` | Configuração do servidor |
+| `whitelist.json` · `ops.json` | Lista de acesso e operadores |
+
+---
+
+## ⚙️ Configuração do servidor
+
+| Item | Valor |
+|---|---|
+| **Nome (MOTD)** | `⚔ TOTALEN KRIEG 1700 ⚔` — *Comércio • Diplomacia • Guerra* |
+| **Porta do jogo** | `25565` (TCP) |
+| **Voz (Simple Voice Chat)** | `24454` (**UDP**) |
+| **Máximo de jogadores** | 10 |
+| **Modo / dificuldade** | Sobrevivência, normal |
+| **PvP** | ✅ Ligado |
+| **Whitelist** | ✅ Obrigatória (`enforce-whitelist`) |
+| **online-mode** | ✅ Contas originais |
+| **Nether** | ❌ Desativado |
+| **Monstros** | ❌ Não nascem (`spawn-monsters=false`) |
+| **Proteção do spawn** | 0 |
+| **Distância de visão / simulação** | 8 / 6 chunks |
+| **Memória** | `-Xms1G -Xmx3G` com flags G1GC (em `user_jvm_args.txt`) |
+
+> 🌐 Para jogar de fora da rede, libere no roteador a porta **25565 (TCP)** e a **24454 (UDP)** para o voice chat.
+
+---
+
+## 🗺️ Mundo e fronteiras
+
+| Regra | Como funciona |
+|---|---|
+| **Continentes** | *Continents* + *Terralith* + *Temperature Bands* formam massas de terra separadas por oceanos |
+| **Faixas de clima** | Tamanho de faixa `275` e ondulação `0.1` (ajustados na 2ª etapa do sorteio) |
+| **Borda norte-sul** | `worldborder` de **2200 blocos**, centro `0 0` (de −1100 a 1100), definida automaticamente uma única vez por `borda_auto.js` |
+| **Limite leste-oeste** | **±600 blocos**, com `limite_mapa.js`. Quem passa é trazido de volta, com o aviso *"Fim das cartas conhecidas"* |
+| **Tamanho máximo** | `max-world-size=5000` |
+
+Criativo e espectador atravessam os limites livremente.
+
+---
+
+## 🧠 Regras próprias (KubeJS)
+
+Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
+
+| Script | Efeito |
+|---|---|
+| **`fome.js`** | Fome passiva: `0.02` de exaustão por segundo, cerca de 1 ponto de fome a cada ~3,3 min parado. Ajuste em `DRENO_POR_SEGUNDO` |
+| **`pesos_auto.js`** | Aplica a **tabela de pesos** do KG Weight uma vez por mundo, quando o 1º jogador entra com a **mão vazia** |
+| **`peso_sem_pulo.js`** | Quem estiver com **50% ou mais de lentidão** por peso **não consegue pular** (Jump Boost 128) |
+| **`apodrecer_extras.js`** | Faz as comidas de Delightful, Expanded Delight, Corn Delight, Fruits Delight e Naturalist apodrecerem no prazo padrão |
+| **`borda_auto.js`** | Define a borda do mundo na primeira vez que um mundo novo é ligado |
+| **`limite_mapa.js`** | Limite leste-oeste de ±600 |
+
+### ⚖️ Peso (KG Weight)
+Definido em `kubejs/data/totalen_peso/functions/aplicar.mcfunction`:
+- Modo **stage**: **−5% de velocidade a cada 50 kg** (o padrão do mod é a cada 100 kg).
+- Estado de carga de armas (`loaded`, `loadingStage`, `gun_experience`) é ignorado, para a arma carregada pesar igual.
+- Tabela completa de pesos por item no mesmo arquivo (~250 linhas).
+- Refazer manualmente: `/function totalen_peso:aplicar` (com a mão vazia).
+
+### 🍖 Apodrecimento (Spoiled)
+Datapack `kubejs/data/totalen_spoil/` com 5 categorias de prazo: `perishable`, `prepared`, `preserved`, `standard` e `tomato`. Barris reduzem a taxa de apodrecimento a **25%**.
+
+---
+
+## 🎲 Sortear um mundo novo
+
+O sorteio decide **quais grupos de biomas são ricos em cada recurso**. Fora deles o recurso fica raro ou ausente, o que cria motivo para comércio e guerra entre as regiões.
+
+### Passo a passo
+1. **Servidor desligado.** Rode **`sortear.bat`** e confirme com `S`. O mundo atual é movido para `mundos_antigos/` (nada se perde).
+2. O script sorteia os recursos e grava o datapack em `world/datapacks/riqueza`.
+3. Ligue pelo **`run.bat`**, espere o `Done`, **não entre no jogo**, digite `stop` e feche.
+4. Rode o **`sortear.bat` de novo** para ajustar o clima (faixas de temperatura).
+5. Ligue o servidor: o mundo está pronto. 🎉
+
+### O que é sorteado
+
+| Tipo | Recursos | Regra |
+|---|---|---|
+| **Comuns** | Carvão, ferro, cobre, ouro | Ricos em **3 grupos** de bioma; nos demais ficam a **12,5%** da quantidade |
+| **Raros** | Diamante, redstone, lápis, esmeralda | Ricos em **2 grupos**; **ausentes** nos demais |
+| **Quartzo** | Quartzo (o Nether é fechado) | Gerado no overworld como recurso raro |
+| **Sal** | Sal (mod Salt) | Só nos grupos sorteados |
+| **Culturas** | Repolho, cebola, cenoura, batata, tomate, beterraba, arroz (Farmer's Delight) | Só nos grupos plausíveis para cada uma |
+
+**Grupos de bioma** (incluem os biomas do Terralith): floresta, taiga, selva, savana, badlands, montanha, colinas, praia, rio, mar, deserto, planície, pântano e neve.
+
+O sorteio é **equilibrado**: dá preferência aos grupos com menos recursos, para nenhum acumular tudo. Cada recurso usa uma semente própria derivada da semente geral, então acrescentar um recurso novo não embaralha os antigos.
+
+### Parâmetros do `sortear_riqueza.ps1`
+
+| Parâmetro | Padrão | Significado |
+|---|---|---|
+| `-Semente` | aleatória | Use um número para **repetir** um sorteio |
+| `-GruposPorRecurso` | 3 | Grupos ricos por recurso comum, sal e cultura |
+| `-GruposRaros` | 2 | Grupos ricos por recurso raro |
+| `-DensidadeRica` | 1.0 | Multiplicador do minério comum nos grupos ricos |
+| `-DensidadePobre` | 0.125 | Fração do minério comum fora dos grupos ricos |
+| `-DensidadeRaros` | 1.0 | Multiplicador dos raros nos grupos ricos |
+| `-DensidadePobreRaros` | 0.0 | Fração dos raros fora dos grupos ricos |
+| `-Forcar` | — | Roda mesmo com mundo gerado (só afeta chunks novos) |
+
+> ⚠️ O sorteio exige o **Terralith** instalado (usa `ore_diamond_medium`). Os moldes dos minérios ficam em `Ferramentas/moldes/`.
+
+---
+
+## 🧩 Lista completa de mods
+
+### 🛠️ Exclusivos do servidor
+
+| Mod | Versão | O que faz |
+|---|---|---|
+| **LuckPerms** | 5.4.102 | Sistema de permissões e grupos |
+| **Simple Backups** | 3.1.24 | Backups automáticos: **a cada 2 horas**, backup completo com `save-all`, mantém os **10** mais recentes |
+| **spark** | 1.10.53 | Profiler para medir desempenho e achar lag |
+
+### 🌍 Geração de mundo
+**Continents** 26.2 · **Terralith** 2.5.4 · **Temperature Bands** 3.0.2 · **Chunky** 1.3.146 (pré-gera chunks) · **Lithostitched** 1.4.12 · **MoreDensityFunctions** 2.2.1
+
+### 🏰 Nações e proteção
+| Mod | Versão | O que faz |
+|---|---|---|
+| **Open Parties and Claims** | 0.34.1 | Claims de chunks, forceload e grupos de jogadores |
+| **Nation Addon: Integrated Revamp** | 2026.1-2 | Nações e guerra sobre o OPAC |
+| **InControl** | 9.5.1 | Controle de spawns |
+
+**Nation Addon — regras ativas**
+- 🪙 Cada jogador online rende **20 pontos por hora** à sua nação.
+- 🏛️ Criar nação **não** exige tempo mínimo de jogo (`0`).
+- 🏰 Ao criar, a **capital** é claimada automaticamente no chunk atual.
+- 💰 Custo de claim: base **3**, mínimo 1, máximo 50; desconto de 25% cercando território próprio e acréscimo de 25% cercando outras nações.
+- 👑 OPs **não** ignoram as proteções das nações (`opBypass = false`).
+- 💬 O chat mostra o prefixo da nação e o cargo.
+
+**InControl — spawns negados:** mobs hostis em geral, além de fantasma (*phantom*), slime, cubo de magma, hoglin e piglin bruto.
+
+### ⚔️ Era colonial e transporte
+**Musket Mod** 1.5.4 · **Colonial Cannons** 1.0.2 · **Colonial Clothing** 1.20.1 · **Banners** 1.0.1 · **Immersive Paintings** 0.6.13 · **Small Ships** 2.0.2 · **AstikorCarts Redux** 1.2.5 · **Traveling Merchant Wagon** 1.0.4 · **Craftable Horse Armors** · **Craftable Saddles** 1.0.0
+
+### ❄️ Sobrevivência
+| Mod | Versão | Configuração destacada |
+|---|---|---|
+| **Serene Seasons** | 9.1.0.3 | Estações com **8 dias** por subestação (início: começo da primavera); só no Overworld; clima e neve variam com a estação |
+| **Tough As Nails** | 9.2.0.171 | Sede ligada: sem correr nem regenerar vida com sede |
+| **Spoiled** | 2.2.2 | Prazo padrão de **30 atualizações**; barril a 25% |
+| **Salt** | 1.2.6 | Sal como recurso sorteado |
+| **Spice of Life: Carrot Edition** | 1.15.1 | Começa com **6 corações**, +1 a cada marco (6, 12, 18, 24, 32 e 40 alimentos diferentes) |
+| **KG Weight** | 3.1.0 | −5% de velocidade a cada 50 kg |
+| **Inventory Lock** | 1.0.2 | Começa com **18 slots** liberados |
+| **Naturalist** | 4.0.3 | Nova fauna |
+
+### 🍽️ Culinária
+**Farmer's Delight** 1.3.4 · **Delightful** 3.8.1 · **Expanded Delight** 0.3.2 · **Fruits Delight** 1.1.4 · **Corn Delight** 1.2.11 · **Craftable Slime Balls** 1.0.0
+
+### 🧰 Utilidades
+**Simple Voice Chat** 2.6.27 · **JEI** 15.75.0.244 · **Xaero's Minimap** 26.6.0 · **Xaero's World Map** 1.47.0 · **Supplementaries** 3.1.45 · **Emotecraft** 2.2.7
+
+### ⚡ Desempenho
+**ModernFix** 5.28.9 · **Ferrite Core** 6.0.1
+
+### 📚 Bibliotecas
+**Architectury** 9.2.14 · **GeckoLib 4** 4.8.6 · **Kotlin for Forge** 4.13.0 · **KubeJS** 2001.6.5 · **Rhino** 2001.2.3 · **Moonlight Lib** 2.16.39 · **Player Animator** 1.0.2 · **GlitchCore** 0.0.1.1 · **Fzzy Config** 0.7.7 · **MezzConfig** 0.7.1 · **Mysterious Mountain Lib** 1.7.0
+
+> ℹ️ O **Embeddium** (otimização gráfica) é **só do cliente** e não está nesta pasta. Ele vai no pacote dos jogadores.
+
+---
+
+## 🧰 Ferramentas
+
+| Arquivo | Função |
+|---|---|
+| `sortear.bat` → `novo_mundo.ps1` | Cria mundo novo em duas etapas (guarda o antigo em `mundos_antigos/`) |
+| `Ferramentas/sortear_riqueza.ps1` | Sorteia a riqueza por bioma e gera o datapack |
+| `exportar.bat` → `exportar.ps1` | Gera os pacotes `servidor` e `jogadores` na pasta `Exportar` (sem zip) |
+
+O pacote do **servidor** leva o mundo, whitelist e ops, e deixa de fora logs, o banco do LuckPerms e o resultado do último sorteio. O pacote dos **jogadores** leva os mods (sem LuckPerms, spark e Simple Backups, mas com o Embeddium), só o `inventory_lock-common.toml` na `config` e o instalador do Forge.
+
+> ⚠️ O `exportar.ps1` **gera um README próprio** para o pacote do servidor. Se rodar a exportação, esse arquivo pode ser sobrescrito pela versão resumida.
+
+---
+
+## ❓ Problemas comuns
+
+- **Não abre o `run.bat`** → confira o Java 17 e o caminho em `JAVA_TK`.
+- **"O servidor está ligado"** ao sortear → digite `stop`, feche a janela e tente de novo.
+- **Não consegue mover a pasta `world`** → feche janelas do Explorador abertas nela.
+- **Jogador não entra** → falta o nick na whitelist: `whitelist add <nick>`.
+- **Sem voz** → libere a porta UDP `24454`.
+- **Lag** → rode `/spark profiler` e veja o relatório.
+- **Pesos não aplicados** → o 1º jogador precisa entrar com a **mão vazia** num mundo novo.
+
+---
+
+## 📜 Créditos e licenças
+
+Cada mod pertence aos seus autores e segue a própria licença (vários são *All Rights Reserved*). Este repositório reúne os arquivos para uso privado no servidor **Totalen Krieg 1700**.
+
+---
+
+<p align="center">🛡️ <b>Totalen Krieg 1700</b> — comércio, diplomacia e guerra. ⚔️</p>

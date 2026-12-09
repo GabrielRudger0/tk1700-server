@@ -7,7 +7,7 @@
 ![Java](https://img.shields.io/badge/Java-17-f89820?style=for-the-badge)
 ![Mods](https://img.shields.io/badge/Mods-56-blue?style=for-the-badge)
 ![Jogadores](https://img.shields.io/badge/Jogadores-10-8a2be2?style=for-the-badge)
-![Acesso](https://img.shields.io/badge/Acesso-Aberto-brightgreen?style=for-the-badge)
+![Acesso](https://img.shields.io/badge/Acesso-Whitelist-red?style=for-the-badge)
 
 > 🔒 Repositório privado: os arquivos `.jar` pertencem aos autores dos mods.
 > Para o pacote dos jogadores, veja o [tk1700-modpack](https://github.com/GabrielRudger0/tk1700-modpack) e o opcional [tk1700-modpack-complementares](https://github.com/GabrielRudger0/tk1700-modpack-complementares).
@@ -21,7 +21,7 @@
 3. O `run.bat` usa o Java instalado; se não abrir, confira o caminho do Java nele.
 4. O `eula.txt` já vem aceito. Ao rodar o servidor você concorda com o [EULA da Mojang](https://aka.ms/MinecraftEULA).
 5. O **mundo atual** vem junto. Para um mapa novo, veja [Sortear um mundo novo](#-sortear-um-mundo-novo).
-6. `whitelist.json` e `ops.json` vêm junto. A whitelist está **desligada**: qualquer jogador com o endereço entra. Para voltar a exigi-la, veja [Ligar a whitelist](#-ligar-a-whitelist).
+6. `whitelist.json` e `ops.json` vêm junto. Para novos jogadores: `whitelist add <nick>`.
 7. Ligue com o **`run.bat`** (Windows) ou `run.sh` (Linux) e espere o `Done`. Para desligar, digite `stop`.
 
 ---
@@ -57,7 +57,7 @@
 | **Máximo de jogadores** | 10 |
 | **Modo / dificuldade** | Sobrevivência, normal |
 | **PvP** | ✅ Ligado |
-| **Whitelist** | ❌ Desligada (`white-list=false`) |
+| **Whitelist** | ✅ Obrigatória (`enforce-whitelist`) |
 | **online-mode** | ✅ Contas originais |
 | **Nether** | ❌ Desativado |
 | **Monstros** | ❌ Não nascem (`spawn-monsters=false`) |
@@ -225,21 +225,12 @@ O pacote do **servidor** leva o mundo, whitelist e ops, e deixa de fora logs, o 
 
 ---
 
-## 🔓 Ligar a whitelist
-
-A whitelist está **desligada**, então qualquer pessoa com o endereço do servidor pode entrar (o `online-mode` continua ligado: só contas originais).
-
-- **Sem reiniciar:** no console, `whitelist on` (e `whitelist add <nick>` para cada jogador).
-- **Fixo:** no `server.properties`, `white-list=true` e `enforce-whitelist=true`.
-
----
-
 ## ❓ Problemas comuns
 
 - **Não abre o `run.bat`** → confira o Java 17 e o caminho em `JAVA_TK`.
 - **"O servidor está ligado"** ao sortear → digite `stop`, feche a janela e tente de novo.
 - **Não consegue mover a pasta `world`** → feche janelas do Explorador abertas nela.
-- **Jogador não entra** → confira se a whitelist continua desligada (`white-list=false` no `server.properties`) e se ele tem os mesmos mods do pacote.
+- **Jogador não entra** → falta o nick na whitelist: `whitelist add <nick>`.
 - **Sem voz** → libere a porta UDP `24454`.
 - **Lag** → rode `/spark profiler` e veja o relatório.
 - **Pesos não aplicados** → o 1º jogador precisa entrar com a **mão vazia** num mundo novo.

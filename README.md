@@ -5,7 +5,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62b47a?style=for-the-badge)
 ![Forge](https://img.shields.io/badge/Forge-47.4.29-e04e2b?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-17-f89820?style=for-the-badge)
-![Mods](https://img.shields.io/badge/Mods-55-blue?style=for-the-badge)
+![Mods](https://img.shields.io/badge/Mods-56-blue?style=for-the-badge)
 ![Jogadores](https://img.shields.io/badge/Jogadores-10-8a2be2?style=for-the-badge)
 ![Acesso](https://img.shields.io/badge/Acesso-Whitelist-red?style=for-the-badge)
 
@@ -30,7 +30,7 @@
 
 | Pasta / arquivo | Para quê |
 |---|---|
-| `mods/` | 55 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
+| `mods/` | 56 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
 | `config/` | Configuração de cada mod |
 | `defaultconfigs/` | Padrões aplicados a mundos novos (Open Parties and Claims, Spice of Life) |
 | `kubejs/` | Regras próprias em JavaScript e datapacks (fome, peso, apodrecimento, borda) |
@@ -199,7 +199,7 @@ O sorteio é **equilibrado**: dá preferência aos grupos com menos recursos, pa
 **Farmer's Delight** 1.3.4 · **Delightful** 3.8.1 · **Expanded Delight** 0.3.2 · **Fruits Delight** 1.1.4 · **Corn Delight** 1.2.11 · **Craftable Slime Balls** 1.0.0
 
 ### 🧰 Utilidades
-**Simple Voice Chat** 2.6.27 · **JEI** 15.75.0.244 · **Xaero's Minimap** 26.6.0 · **Xaero's World Map** 1.47.0 · **Supplementaries** 3.1.45 · **Emotecraft** 2.2.7
+**Simple Voice Chat** 2.6.27 · **JEI** 15.75.0.244 · **Xaero's Minimap** 26.6.0 · **Xaero's World Map** 1.47.0 · **Supplementaries** 3.1.45 · **Emotecraft** 2.2.7 · **Wakes** 1.4.1 (ondulações na água; precisa estar no servidor para os jogadores com o pacote complementar entrarem)
 
 ### ⚡ Desempenho
 **ModernFix** 5.28.9 · **Ferrite Core** 6.0.1

@@ -79,6 +79,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $pCli 'mods'), (Join-Path $
 Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object { $_.Name -notmatch $soServidor } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'mods') }
 Copy-Item -LiteralPath (Join-Path $srv 'config\inventory_lock-common.toml') -Destination (Join-Path $pCli 'config')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'supplementaries-client.toml') -Destination (Join-Path $pCli 'config')
 # instaladores (o .msi do Java passa de 100 MB: vai so no zip)
 New-Item -ItemType Directory -Force -Path (Join-Path $pCli 'Auxiliares') | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $srv 'Auxiliares') -File | Where-Object { $_.Name -notmatch 'OpenJDK25' } |

@@ -7,6 +7,6 @@ usernamecache.json
 config/luckperms/libs/
 config/luckperms/*.db
 Ferramentas/ultimo_sorteio.txt
-# acima de 100 MB: o GitHub recusa (vao so no zip)
+# acima de 100 MB: o GitHub recusa
 Auxiliares/*.msi
 *.bak_*

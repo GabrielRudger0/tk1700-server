@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/shroomlight",
+  "features": ["riqueza:shroomlight_overworld"],
+  "step": "underground_ores"
+}

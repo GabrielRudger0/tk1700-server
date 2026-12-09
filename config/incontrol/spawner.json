@@ -8,8 +8,8 @@
       "dimension": "minecraft:overworld",
       "mindist": 32,
       "maxdist": 96,
-      "maxlocal": 8,
-      "validspawn": true
+      "maxpeaceful": 120,
+      "sturdy": true
     }
   }
 ]

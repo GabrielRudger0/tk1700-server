@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/blackstone",
+  "features": ["riqueza:blackstone_overworld"],
+  "step": "underground_ores"
+}

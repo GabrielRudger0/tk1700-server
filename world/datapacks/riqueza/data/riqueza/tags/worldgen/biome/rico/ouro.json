@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "#riqueza:grupo/montanha",
-    "#riqueza:grupo/neve",
-    "#riqueza:grupo/praia"
+    "#riqueza:grupo/pantano",
+    "#riqueza:grupo/floresta",
+    "#riqueza:grupo/mar"
   ]
 }

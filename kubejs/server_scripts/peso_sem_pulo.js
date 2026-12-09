@@ -7,6 +7,7 @@ const PULO_INTERVALO_TICKS = 10
 const PULO_DURACAO_EFEITO_S = 3          // renovado a cada intervalo; some sozinho se o script parar
 
 let PuloAttributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
+let PuloEfeitos = Java.loadClass('net.minecraft.world.effect.MobEffects')
 const puloBloqueados = {}               // uuid -> true, so limpamos o efeito que NOS aplicamos
 let puloContador = 0
 let puloAvisouErro = false
@@ -38,7 +39,9 @@ ServerEvents.tick(event => {
         if (!puloBloqueados[id]) console.info('[peso_sem_pulo] pulo bloqueado para ' + player.username)
         puloBloqueados[id] = true
       } else if (puloBloqueados[id]) {
-        event.server.runCommandSilent('effect clear ' + player.username + ' minecraft:jump_boost')
+        // so remove o efeito que este script aplicou (amplificador 128); Salto de pocao fica
+        let pulo = player.getEffect(PuloEfeitos.JUMP)
+        if (pulo != null && (pulo.getAmplifier() >= 128 || pulo.getAmplifier() < 0)) player.removeEffect(PuloEfeitos.JUMP)
         delete puloBloqueados[id]
         console.info('[peso_sem_pulo] pulo liberado para ' + player.username)
       }

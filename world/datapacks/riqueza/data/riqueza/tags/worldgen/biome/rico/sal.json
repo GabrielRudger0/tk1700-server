@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "#riqueza:grupo/selva",
-    "#riqueza:grupo/rio",
-    "#riqueza:grupo/badlands"
+    "#riqueza:grupo/colinas",
+    "#riqueza:grupo/mar",
+    "#riqueza:grupo/savana"
   ]
 }

@@ -2,7 +2,7 @@
   "replace": false,
   "values": [
     "#riqueza:grupo/pantano",
-    "#riqueza:grupo/rio",
-    "#riqueza:grupo/praia"
+    "#riqueza:grupo/praia",
+    "#riqueza:grupo/rio"
   ]
 }

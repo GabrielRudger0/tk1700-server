@@ -11,8 +11,8 @@ $soServidor = '^(LuckPerms|spark-|SimpleBackups)'  # nao vai no pacote dos jogad
 
 function Limpar([string]$pasta) {
   New-Item -ItemType Directory -Force -Path $pasta | Out-Null
-  # preserva a pasta .git do repositorio
-  Get-ChildItem -LiteralPath $pasta -Force | Where-Object { $_.Name -ne '.git' } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -Confirm:$false }
+  # preserva a pasta .git e o README.md (editado a mao no GitHub)
+  Get-ChildItem -LiteralPath $pasta -Force | Where-Object { $_.Name -ne '.git' -and $_.Name -ne 'README.md' } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -Confirm:$false }
 }
 function Copiar([string]$rel, [string]$destino) {
   $de = Join-Path $srv $rel
@@ -22,6 +22,8 @@ function Copiar([string]$rel, [string]$destino) {
   Copy-Item -LiteralPath $de -Destination $para -Recurse -Force
 }
 function Gravar([string]$arquivo, [string]$texto) { [System.IO.File]::WriteAllText($arquivo, ($texto -replace "`r?`n", "`r`n"), $utf8) }
+# README so e criado se ainda nao existir; depois disso e mantido a mao
+function GravarReadme([string]$arquivo, [string]$texto) { if (-not (Test-Path -LiteralPath $arquivo)) { Gravar $arquivo $texto } }
 
 # ---------- servidor ----------
 $pSrv = Join-Path $saida 'servidor'
@@ -49,18 +51,18 @@ usernamecache.json
 config/luckperms/libs/
 config/luckperms/*.db
 Ferramentas/ultimo_sorteio.txt
-# acima de 100 MB: o GitHub recusa (vao so no zip)
+# acima de 100 MB: o GitHub recusa
 Auxiliares/*.msi
 *.bak_*
 '@
 Gravar (Join-Path $pSrv '.gitattributes') "* -text`n*.jar binary`n"
-Gravar (Join-Path $pSrv 'README.md') @'
+GravarReadme (Join-Path $pSrv 'README.md') @'
 # Totalen Krieg 1700 - servidor
 
 Minecraft 1.20.1, Forge 47.4.29, Java 17.
 
 ## Instalar em outro computador
-1. Instale o Java 17 (Temurin 17). O instalador vem no zip, em `Auxiliares`; no GitHub ele nao esta, baixe em [https://adoptium.net](https://adoptium.net/pt-BR/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.21.1%252B2%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.msi&vendor=Adoptium&checksum=28ef9ba7e252c9b16534694a070e0810fdcc7cdb26b72e7b1663c42f6453d45d)
+1. Instale o Java 17 (Temurin 17). Baixe em [https://adoptium.net](https://adoptium.net/pt-BR/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.21.1%252B2%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.msi&vendor=Adoptium&checksum=28ef9ba7e252c9b16534694a070e0810fdcc7cdb26b72e7b1663c42f6453d45d)
 2. A pasta `libraries` ja vem junto: nao precisa rodar o instalador do Forge.
 3. O `run.bat` usa o Java instalado; se nao abrir, confira o caminho do Java nele.
 4. O `eula.txt` ja vem aceito. Ao rodar o servidor voce concorda com o EULA da Mojang: https://aka.ms/MinecraftEULA
@@ -80,17 +82,17 @@ Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter *.jar | Where-Object 
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'mods') }
 Copy-Item -LiteralPath (Join-Path $srv 'config\inventory_lock-common.toml') -Destination (Join-Path $pCli 'config')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'supplementaries-client.toml') -Destination (Join-Path $pCli 'config')
-# instaladores (o .msi do Java passa de 100 MB: vai so no zip)
+# instaladores (o .msi do Java passa de 100 MB e fica fora do git)
 New-Item -ItemType Directory -Force -Path (Join-Path $pCli 'Auxiliares') | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $srv 'Auxiliares') -File | Where-Object { $_.Name -notmatch 'OpenJDK25' } |
   ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $pCli 'Auxiliares') }
 Gravar (Join-Path $pCli '.gitignore') "Auxiliares/*.msi`n"
 Gravar (Join-Path $pCli '.gitattributes') "* -text`n*.jar binary`n"
-Gravar (Join-Path $pCli 'README.md') @'
+GravarReadme (Join-Path $pCli 'README.md') @'
 # Totalen Krieg 1700 - como entrar
 
 1. No launcher oficial, abra o Minecraft 1.20.1 uma vez e feche.
-2. Instale o Forge: abra `Auxiliares\forge-1.20.1-47.4.29-installer.jar`, marque "Install client" e confirme. Se o arquivo nao abrir, instale antes o Java 17 (no zip esta em `Auxiliares`; pelo GitHub, baixe o Temurin 17 em [https://adoptium.net).](https://adoptium.net/pt-BR/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.21.1%252B2%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.msi&vendor=Adoptium&checksum=28ef9ba7e252c9b16534694a070e0810fdcc7cdb26b72e7b1663c42f6453d45d)
+2. Instale o Forge: abra `Auxiliares\forge-1.20.1-47.4.29-installer.jar`, marque "Install client" e confirme. Se o arquivo nao abrir, instale antes o Java 17 (baixe o Temurin 17 em [https://adoptium.net).](https://adoptium.net/pt-BR/download?link=https%3A%2F%2Fgithub.com%2Fadoptium%2Ftemurin17-binaries%2Freleases%2Fdownload%2Fjdk-17.0.21.1%252B2%2FOpenJDK17U-jdk_x64_windows_hotspot_17.0.21.1_2.msi&vendor=Adoptium&checksum=28ef9ba7e252c9b16534694a070e0810fdcc7cdb26b72e7b1663c42f6453d45d)
 3. Aperte Windows+R, digite `%appdata%\.minecraft` e abra.
 4. Copie para dentro de `.minecraft` as pastas `mods` e `config` deste pacote.
 5. No launcher: Instalacoes > perfil do Forge > Mais opcoes. Em "Argumentos da JVM", use -Xmx4G (3G se o PC tiver 8 GB).

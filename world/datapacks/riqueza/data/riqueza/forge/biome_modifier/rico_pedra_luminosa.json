@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#riqueza:rico/pedra_luminosa",
+  "features": ["riqueza:pedra_luminosa_overworld"],
+  "step": "underground_ores"
+}

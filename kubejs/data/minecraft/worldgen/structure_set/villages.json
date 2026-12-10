@@ -1,0 +1,15 @@
+{
+  "structures": [
+    { "structure": "minecraft:village_plains", "weight": 2 },
+    { "structure": "minecraft:village_desert", "weight": 3 },
+    { "structure": "minecraft:village_savanna", "weight": 3 },
+    { "structure": "minecraft:village_snowy", "weight": 2 },
+    { "structure": "minecraft:village_taiga", "weight": 2 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 10387312,
+    "separation": 5,
+    "spacing": 16
+  }
+}

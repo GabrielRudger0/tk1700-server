@@ -78,6 +78,7 @@
 | **Borda norte-sul** | `worldborder` de **2200 blocos**, centro `0 0` (de −1100 a 1100), definida automaticamente uma única vez por `borda_auto.js` |
 | **Limite leste-oeste** | **±600 blocos**, com `limite_mapa.js`. Quem passa é trazido de volta, com o aviso *"Fim das cartas conhecidas"* |
 | **Tamanho máximo** | `max-world-size=5000` |
+| **Vilas** | Mais frequentes que no padrão: `kubejs/data/minecraft/worldgen/structure_set/villages.json` com `spacing` 16 e `separation` 5 (padrão do jogo: 34 e 8). Em testes com 6 seeds na área jogável saíram de 2 a 10 vilas (média ~7), contra 0 a 3 no padrão. Só vale para chunks novos; Recruits e Workers precisam de aldeões |
 
 Criativo e espectador atravessam os limites livremente.
 

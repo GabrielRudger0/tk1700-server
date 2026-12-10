@@ -10,7 +10,7 @@
 		usedSub = "main"
 		usedServerSub = "main"
 		usedPartySub = "main"
-		name = ""
+		name = "Reino Desunido"
 		color = 0
 		protectClaimedChunks = true
 		bonusChunkClaims = 0

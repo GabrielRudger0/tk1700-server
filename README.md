@@ -91,6 +91,7 @@ Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
 |---|---|
 | **`fome.js`** | Fome passiva: `0.02` de exaustão por segundo, cerca de 1 ponto de fome a cada ~3,3 min parado. Ajuste em `DRENO_POR_SEGUNDO` |
 | **`pesos_auto.js`** | Aplica a **tabela de pesos** do KG Weight uma vez por mundo, quando o 1º jogador entra com a **mão vazia** |
+| **`pesos_todos.js`** | Dá peso a **todos** os itens que ainda não têm (por tag, tipo e nome, na mesma escala da tabela) toda vez que o servidor liga, e faz o KG Weight ignorar NBT. Nunca sobrescreve a tabela. `/tkpesos preencher` (OP) roda na hora |
 | **`peso_sem_pulo.js`** | Quem estiver com **50% ou mais de lentidão** por peso **não consegue pular** (Jump Boost 128) |
 | **`apodrecer_extras.js`** | Faz as comidas de Delightful, Expanded Delight, Corn Delight, Fruits Delight e Naturalist apodrecerem no prazo padrão |
 | **`borda_auto.js`** | Define a borda do mundo na primeira vez que um mundo novo é ligado |

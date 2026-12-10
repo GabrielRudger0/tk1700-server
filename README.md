@@ -75,8 +75,8 @@
 |---|---|
 | **Continentes** | *Continents* + *Terralith* + *Temperature Bands* formam massas de terra separadas por oceanos |
 | **Faixas de clima** | Tamanho de faixa `275` e ondulação `0.1` (ajustados na 2ª etapa do sorteio). Deslocamento `bandPositionShift = 0.25` em `config/temperaturebands-common.toml`: centro do mapa temperado, **frio ao norte** (neve na ilha norte) e **calor ao sul**. Vale só para mundos novos |
-| **Borda norte-sul** | `worldborder` de **2200 blocos**, centro `0 0` (de −1100 a 1100), definida automaticamente uma única vez por `borda_auto.js` |
-| **Limite leste-oeste** | **±600 blocos**, com `limite_mapa.js`. Quem passa é trazido de volta, com o aviso *"Fim das cartas conhecidas"* |
+| **Borda do mundo** | `worldborder` de **2400 blocos**, centro `0 0`, definida automaticamente uma única vez por `borda_auto.js` (a flag `_v2` reaplica uma vez em mundos que tinham a borda antiga de 2200) |
+| **Limite do mapa** | Retângulo de **2400 × 2200 blocos** (leste-oeste ±1200, norte-sul ±1100), com `limite_mapa.js`. Quem passa é trazido de volta, com o aviso *"Fim das cartas conhecidas"* |
 | **Tamanho máximo** | `max-world-size=5000` |
 | **Vilas** | Mais frequentes que no padrão: `kubejs/data/minecraft/worldgen/structure_set/villages.json` com `spacing` 16 e `separation` 5 (padrão do jogo: 34 e 8). Em testes com 6 seeds na área jogável saíram de 2 a 10 vilas (média ~7), contra 0 a 3 no padrão. Só vale para chunks novos; Recruits e Workers precisam de aldeões |
 
@@ -95,8 +95,8 @@ Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
 | **`pesos_todos.js`** | Dá peso a **todos** os itens que ainda não têm (por tag, tipo e nome, na mesma escala da tabela) toda vez que o servidor liga, e faz o KG Weight ignorar NBT. Nunca sobrescreve a tabela. `/tkpesos preencher` (OP) roda na hora |
 | **`peso_sem_pulo.js`** | Quem estiver com **50% ou mais de lentidão** por peso **não consegue pular** (Jump Boost 128) |
 | **`apodrecer_extras.js`** | Faz as comidas de Delightful, Expanded Delight, Corn Delight, Fruits Delight e Naturalist apodrecerem no prazo padrão |
-| **`borda_auto.js`** | Define a borda do mundo na primeira vez que um mundo novo é ligado |
-| **`limite_mapa.js`** | Limite leste-oeste de ±600 |
+| **`borda_auto.js`** | Define a borda do mundo (2400) na primeira vez que um mundo novo é ligado |
+| **`limite_mapa.js`** | Limite do mapa: leste-oeste ±1200, norte-sul ±1100 |
 | **`doencas_pos_boot.js`** | Conserta o *disease* com o Recruits: o *disease* cria as doenças ao carregar o mundo, mas o Recruits ainda não está pronto e o comando falha. O script espera ~10 s depois de ligar e cria as doenças se o mundo ficou sem nenhuma |
 | **`receitas_extras.js`** | Receitas para itens sem receita: padrões de estandarte no cortador de pedra (papel), bola de fogo e tinta no lugar do fragmento de prismarinho nas roupas *kraken* |
 

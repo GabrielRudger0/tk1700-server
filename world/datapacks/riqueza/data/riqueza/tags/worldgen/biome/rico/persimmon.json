@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "#riqueza:grupo/colinas",
     "#riqueza:grupo/planicie",
-    "#riqueza:grupo/floresta"
+    "#riqueza:grupo/floresta",
+    "#riqueza:grupo/taiga"
   ]
 }

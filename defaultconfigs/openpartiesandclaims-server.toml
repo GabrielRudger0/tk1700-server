@@ -139,7 +139,7 @@
 		#The maximum number of chunks that a player can claim. Additional claims can be configured in the player config.
 		#This value can be overridden with a player permission.
 		#Range: > 0
-		maxPlayerClaims = 75
+		maxPlayerClaims = 20000
 		#The maximum number of claimed chunks that a player can forceload. Additional forceloads can be configured in the player config.
 		#This value can be overridden with a player permission.
 		#Range: > 0
@@ -202,7 +202,7 @@
 		teleportationPermission = "xaero.pac_claims_teleport"
 		#The maximum distance on the X or Z axis (forming a square) that a chunk can be claimed at by a player.
 		#Range: > 0
-		maxClaimDistance = 5
+		maxClaimDistance = 200
 		#The type of the list defined in "claimableDimensionsList". ONLY - include only the listed dimensions. ALL_BUT - include all but the listed dimensions.
 		#Allowed Values: ONLY, ALL_BUT
 		claimableDimensionsListType = "ALL_BUT"

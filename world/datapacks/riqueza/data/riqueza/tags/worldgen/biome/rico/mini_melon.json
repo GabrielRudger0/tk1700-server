@@ -2,7 +2,7 @@
   "replace": false,
   "values": [
     "#riqueza:grupo/rio",
-    "#riqueza:grupo/floresta",
-    "#riqueza:grupo/colinas"
+    "#riqueza:grupo/planicie",
+    "#riqueza:grupo/taiga"
   ]
 }

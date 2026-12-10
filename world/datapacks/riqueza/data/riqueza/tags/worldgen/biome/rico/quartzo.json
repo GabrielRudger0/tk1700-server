@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#riqueza:grupo/neve",
-    "#riqueza:grupo/rio"
+    "#riqueza:grupo/selva",
+    "#riqueza:grupo/neve"
   ]
 }

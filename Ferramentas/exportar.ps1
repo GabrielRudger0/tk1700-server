@@ -6,6 +6,13 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 $srv = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $saida = Join-Path (Split-Path $srv) 'Exportar'
 
+# Com o servidor ligado o mundo fica travado e a copia sairia pela metade.
+$trava = Join-Path $srv 'world\session.lock'
+if (Test-Path -LiteralPath $trava) {
+  try { $f = [System.IO.File]::Open($trava, 'Open', 'ReadWrite', 'None'); $f.Close() }
+  catch { Write-Host "O servidor esta ligado. Digite stop no console e rode o exportar de novo."; exit 1 }
+}
+
 $soCliente = '^embeddium'                          # nao vai no pacote do servidor
 $soServidor = '^(LuckPerms|spark-|SimpleBackups)'  # nao vai no pacote dos jogadores
 

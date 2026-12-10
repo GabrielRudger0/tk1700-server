@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "#riqueza:grupo/savana",
     "#riqueza:grupo/badlands",
+    "#riqueza:grupo/montanha",
     "#riqueza:grupo/planicie"
   ]
 }

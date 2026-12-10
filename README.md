@@ -95,6 +95,9 @@ Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
 | **`apodrecer_extras.js`** | Faz as comidas de Delightful, Expanded Delight, Corn Delight, Fruits Delight e Naturalist apodrecerem no prazo padrão |
 | **`borda_auto.js`** | Define a borda do mundo na primeira vez que um mundo novo é ligado |
 | **`limite_mapa.js`** | Limite leste-oeste de ±600 |
+| **`receitas_extras.js`** | Receitas para itens sem receita: padrões de estandarte no cortador de pedra (papel), bola de fogo e tinta no lugar do fragmento de prismarinho nas roupas *kraken* |
+| **`pontos_nacao.js`** | `/tkpontos <quantidade> [nação]`: OP dá ou tira pontos de nação |
+| **`terra_nacao.js`** | `/tkterra`: compra o chunk atual com pontos da nação (claim pelo OPAC). `/tkterra preco`, `/tkterra soltar` e `/tkterra nome [texto]` (nome das áreas no mapa) |
 
 ### ⚖️ Peso (KG Weight)
 Definido em `kubejs/data/totalen_peso/functions/aplicar.mcfunction`:
@@ -174,7 +177,9 @@ O sorteio é **equilibrado**: dá preferência aos grupos com menos recursos, pa
 - 🪙 Cada jogador online rende **20 pontos por hora** à sua nação.
 - 🏛️ Criar nação **não** exige tempo mínimo de jogo (`0`).
 - 🏰 Ao criar, a **capital** é claimada automaticamente no chunk atual.
-- 💰 Custo de claim: base **3**, mínimo 1, máximo 50; desconto de 25% cercando território próprio e acréscimo de 25% cercando outras nações.
+- 💰 Compra de terreno pelo `/tkterra`: **3 pontos** por chunk (base 3 + `costPerChunkOwned` × chunks do jogador, entre 1 e 50).
+- ⚠️ A compra de claims e os **outposts do próprio addon não funcionam** com o OPAC 0.34.1 (o addon procura um método que não existe e todo claim dele falha). Use `/tkterra`.
+- 🗺️ OPAC sem limites práticos: `maxClaimDistance = 200` e `maxPlayerClaims = 20000`.
 - 👑 OPs **não** ignoram as proteções das nações (`opBypass = false`).
 - 💬 O chat mostra o prefixo da nação e o cargo.
 

@@ -1,5 +1,5 @@
 -Xms1G
--Xmx3G
+-Xmx4G
 
 -XX:+UnlockExperimentalVMOptions
 -XX:+UseG1GC

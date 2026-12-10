@@ -1,0 +1,205 @@
+
+#Workers Config:
+[Workers]
+	#
+	#The amount of currency required to hire a farmer.
+	#	(takes effect after restart)
+	#	default: 10
+	#Range: 0 ~ 1453
+	FarmerCost = 10
+	#
+	#The amount of currency required to hire a lumberjack.
+	#	(takes effect after restart)
+	#	default: 12
+	#Range: 0 ~ 1453
+	LumberjackCost = 12
+	#
+	#The amount of currency required to hire a miner.
+	#	(takes effect after restart)
+	#	default: 16
+	#Range: 0 ~ 1453
+	MinerCost = 16
+	#
+	#The amount of currency required to hire a builder.
+	#	(takes effect after restart)
+	#	default: 20
+	#Range: 0 ~ 1453
+	BuilderCost = 20
+	#
+	#The amount of currency required to hire a merchant.
+	#	(takes effect after restart)
+	#	default: 30
+	#Range: 0 ~ 1453
+	MerchantCost = 30
+	#
+	#The amount of currency required to hire a courier.
+	#	(takes effect after restart)
+	#	default: 30
+	#Range: 0 ~ 1453
+	CourierCost = 20
+	#
+	#The amount of currency required to hire a cook.
+	#	(takes effect after restart)
+	#	default: 25
+	#Range: 0 ~ 1453
+	CookCost = 25
+	#
+	#The amount of currency required to hire a craftsman.
+	#	(takes effect after restart)
+	#	default: 30
+	#Range: 0 ~ 1453
+	CraftsmanCost = 30
+	#
+	#The amount of currency required to hire a storekeeper.
+	#	(takes effect after restart)
+	#	default: 20
+	#Range: 0 ~ 1453
+	StorekeeperCost = 20
+	#
+	#The amount of currency required to hire a fisherman.
+	#	(takes effect after restart)
+	#	default: 10
+	#Range: 0 ~ 1453
+	FishermanCost = 10
+	#
+	#The amount of currency required to hire an animal farmer.
+	#	(takes effect after restart)
+	#	default: 20
+	#Range: 0 ~ 1453
+	AnimalFarmerCost = 20
+	#
+	#Ticks the craftsman needs for one crafted item, depending on his morale.
+	#The five values are used for morale >= 80, >= 60, >= 40, >= 20 and below 20.
+	#	(takes effect after restart)
+	#	default: [1, 2, 3, 5, 8]
+	CraftsmanMoraleTicks = [1, 2, 3, 5, 8]
+	#
+	#Whether the villager breeding mixin is active.
+	#When enabled, villagers can breed using any food item
+	#based on its nutrition value instead of only vanilla
+	#bread/carrot/potato/beetroot.
+	#Disable this if you experience compatibility issues with other mods.
+	#	(takes effect after restart)
+	#	default: true
+	VillagerBreedMixinEnabled = false
+	#
+	#The total saturation value required in a villager's inventory
+	#to trigger breeding (only used when VillagerBreedMixinEnabled = true).
+	#Saturation is calculated as: nutrition * saturationModifier * 2
+	#Examples at default threshold 15:
+	#- Bread (saturation 6.0): needs 3 bread  → 18 >= 15
+	#- Cooked Beef (saturation 12.8): needs 2 → 25 >= 15
+	#- Baked Potato (saturation 6.0): needs 3 → 18 >= 15
+	#	(takes effect after restart)
+	#	default: 15
+	#Range: 1 ~ 100
+	VillagerBreedSaturationThreshold = 15
+	#
+	#Should placing a work ara or a building only be allowed when in a claim of the own faction.
+	#	(takes effect after restart)
+	#	default: false
+	ShouldWorkAreaOnlyBeInFactionClaim = true
+	#
+	#Should only buildings be allowed to place.
+	#	(takes effect after restart)
+	#	default: false
+	ShouldOnlyPlacingBuildingsBePossible = false
+	#
+	#The max amount of animals in a pen. After the animal worker will not breed.
+	#	(takes effect after restart)
+	#	default: 32
+	#Range: 0 ~ 1453
+	AnimalPenMaxAnimals = 32
+	#
+	#Controls which build mode is active on this server.
+	#	 FREE           - clients may use local scans (default)
+	#	 PRESET         - only server-side preset files can be loaded
+	#	 PRESET_FACTIONS - like PRESET but filtered by team folder
+	#	(takes effect after restart)
+	#Allowed Values: FREE, PRESET, PRESET_FACTIONS
+	BuildMode = "FREE"
+	#
+	#Controls how buildings are paid on this server.
+	#	 MATERIALS - the builder fetches the base materials from storage (default)
+	#	 CURRENCY  - the player pays a price in currency when pressing build,
+	#	             the builder needs no materials. Only missing blocks are charged.
+	#	             price = BuildingBasePrice + placed blocks / 64 * BuildingSizePrice + material prices
+	#	(takes effect after restart)
+	#Allowed Values: MATERIALS, CURRENCY
+	BuildPaymentMode = "MATERIALS"
+	#
+	#CURRENCY mode: flat fee in currency for every building.
+	#	(takes effect after restart)
+	#	default: 2
+	#Range: 0 ~ 1453
+	BuildingBasePrice = 2
+	#
+	#CURRENCY mode: currency per 64 placed blocks (the work of the builder).
+	#	(takes effect after restart)
+	#	default: 1.0
+	#Range: 0.0 ~ 1453.0
+	BuildingSizePrice = 1.0
+	#
+	#CURRENCY mode: currency per 64 base items for materials that are not in BuildingMaterialPrices.
+	#	(takes effect after restart)
+	#	default: 8.0
+	#Range: 0.0 ~ 100000.0
+	BuildingDefaultMaterialPrice = 8.0
+	#
+	#CURRENCY mode: currency per 64 BASE items ("item=price" or "#item_tag=price", first match wins).
+	#Blocks are counted as their base material: stairs, slabs, doors, ... count as their planks/stone.
+	#Keep prices above what villagers pay for the item, otherwise players can buy a building,
+	#break it and sell the blocks for profit.
+	#	(takes effect after restart)
+	BuildingMaterialPrices = ["minecraft:dirt=1", "minecraft:coarse_dirt=1", "minecraft:sand=1", "minecraft:red_sand=1", "minecraft:gravel=1", "minecraft:netherrack=1", "minecraft:cobblestone=3", "minecraft:cobbled_deepslate=3", "minecraft:mossy_cobblestone=4", "minecraft:stone=4", "minecraft:deepslate=4", "minecraft:smooth_stone=5", "minecraft:stone_bricks=5", "minecraft:cracked_stone_bricks=5", "minecraft:chiseled_stone_bricks=5", "minecraft:mossy_stone_bricks=6", "minecraft:granite=5", "minecraft:diorite=5", "minecraft:andesite=5", "minecraft:polished_granite=5", "minecraft:polished_diorite=5", "minecraft:polished_andesite=5", "minecraft:polished_deepslate=5", "minecraft:deepslate_bricks=5", "minecraft:deepslate_tiles=5", "minecraft:sandstone=2", "minecraft:cut_sandstone=2", "minecraft:smooth_sandstone=3", "minecraft:red_sandstone=2", "minecraft:cut_red_sandstone=2", "minecraft:smooth_red_sandstone=3", "minecraft:bricks=8", "minecraft:mud_bricks=4", "minecraft:packed_mud=3", "minecraft:clay=28", "minecraft:end_stone=3", "minecraft:end_stone_bricks=4", "minecraft:purpur_block=8", "minecraft:blackstone=3", "minecraft:polished_blackstone=4", "minecraft:polished_blackstone_bricks=4", "minecraft:basalt=3", "minecraft:smooth_basalt=4", "minecraft:nether_bricks=6", "minecraft:red_nether_bricks=8", "minecraft:quartz_block=28", "minecraft:smooth_quartz=28", "minecraft:quartz_bricks=28", "minecraft:quartz_pillar=28", "minecraft:chiseled_quartz_block=28", "minecraft:prismarine=12", "minecraft:prismarine_bricks=20", "minecraft:dark_prismarine=20", "minecraft:sea_lantern=32", "minecraft:glowstone=16", "minecraft:hay_block=36", "minecraft:melon=20", "minecraft:pumpkin=14", "minecraft:bookshelf=60", "minecraft:torch=2", "minecraft:lantern=16", "minecraft:ladder=4", "minecraft:iron_bars=8", "minecraft:iron_door=40", "minecraft:chest=40", "minecraft:barrel=40", "minecraft:crafting_table=20", "minecraft:furnace=24", "minecraft:copper_block=40", "minecraft:cut_copper=40", "minecraft:coal_block=48", "minecraft:redstone_block=48", "minecraft:lapis_block=64", "minecraft:iron_block=180", "minecraft:raw_iron_block=180", "minecraft:gold_block=240", "minecraft:raw_gold_block=240", "minecraft:diamond_block=720", "minecraft:emerald_block=720", "#minecraft:planks=5", "#minecraft:logs=20", "#minecraft:wool=5", "#minecraft:terracotta=6", "#minecraft:beds=32", "#forge:glass=3", "#forge:glass_panes=2"]
+	#
+	#CURRENCY mode: buildings containing these base items ("item" or "#item_tag") can not be bought.
+	#	(takes effect after restart)
+	BuildingBlockedMaterials = ["#forge:ores", "#minecraft:shulker_boxes", "minecraft:spawner", "minecraft:budding_amethyst", "minecraft:ancient_debris", "minecraft:netherite_block", "minecraft:beacon", "minecraft:conduit", "minecraft:dragon_egg", "minecraft:end_portal_frame", "minecraft:reinforced_deepslate", "minecraft:bedrock", "minecraft:sponge", "minecraft:wet_sponge", "minecraft:command_block", "minecraft:chain_command_block", "minecraft:repeating_command_block", "minecraft:structure_block", "minecraft:jigsaw", "minecraft:barrier", "minecraft:light"]
+	#
+	#Foundation mode: how deep the builder fills holes under a building (air and plants, never fluids).
+	#A column that reaches no ground within this depth becomes a pillar of non-falling blocks.
+	#	default: 8
+	#Range: 0 ~ 64
+	FoundationMaxFillDepth = 8
+	#
+	#Foundation mode: how many blocks above the top of a building the builder removes terrain (hills, tree trunks).
+	#	default: 8
+	#Range: 0 ~ 64
+	FoundationMaxCutHeight = 8
+	#
+	#Should workers replace allay spawns. (In Pillager outposts and mansion)
+	#	(takes effect after restart)
+	#	default: true
+	WorkersReplaceAllay = true
+	#
+	#Pickup configuration for miners
+	#	(takes effect after restart)
+	#	Items in this list will be picked up, for example: ["minecraft:sugar", "minecraft:sheep", ...]
+	MinerPickup = ["minecraft:torch", "minecraft:lantern", "minecraft:redstone", "minecraft:cobblestone", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:sandstone", "minecraft:sand", "minecraft:gravel", "minecraft:flint", "minecraft:coal", "minecraft:calcite", "minecraft:clay_ball", "minecraft:dripstone_block", "minecraft:pointed_dripstone", "minecraft:netherrack", "minecraft:emerald", "minecraft:lapis_lazuli", "minecraft:diamond", "psg:raw_potassium", "psg:sulphur"]
+	#
+	#Blocks in this list will be skipped by the miner.
+	#	(takes effect after restart)
+	#	For example: ["minecraft:torch", "minecraft:chest", ...]
+	MinerIgnore = ["minecraft:air", "minecraft:cave_air", "minecraft:torch", "minecraft:wall_torch", "minecraft:lantern", "minecraft:lever", "minecraft:redstone_torch", "minecraft:redstone_wall_torch", "minecraft:redstone_wire", "minecraft:redstone_lamp", "minecraft:rail", "minecraft:water", "minecraft:soul_lantern", "minecraft:soul_torch", "minecraft:soul_wall_torch", "minecraft:netherrack"]
+	#
+	#Pickup configuration for animal-farmers
+	#	(takes effect after restart)
+	#	Items in this list will be picked up, for example: ["minecraft:sugar", "minecraft:stone", ...]
+	AnimalFarmerPickup = ["minecraft:feather", "minecraft:leather", "minecraft:milk_bucket", "minecraft:chicken", "minecraft:mutton", "minecraft:egg", "minecraft:prokchop", "minecraft:beef", "minecraft:rabbit", "naturalist:duck", "naturalist:venison", "naturalist:fur", "naturalist:bushmeat", "naturalist:antler", "naturalist:duck_egg", "farmersdelight:ham"]
+	#
+	#Pickup configuration for farmers
+	#	(takes effect after restart)
+	#	Items in this list will be picked up, for example: ["minecraft:sugar", "minecraft:stone", ...]
+	FarmerPickup = ["minecraft:wheat", "minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:beetroot_seeds", "minecraft:carrot", "minecraft:potato", "minecraft:poisonous_potato", "minecraft:pumpkin", "minecraft:pumpkin_seeds", "minecraft:melon", "minecraft:melon_seeds", "minecraft:melon_slice", "supplementaries:flax", "farmersdelight:straw", "herbalbrews:green_tea_leaf"]
+	#
+	#Pickup configuration for lumberjacks
+	#	(takes effect after restart)
+	#	Items in this list will be picked up, for example: ["minecraft:sugar", "minecraft:stone", ...]
+	LumberjackPickup = ["minecraft:stick", "minecraft:bee_nest", "dynamictrees:oak_seed", "dynamictrees:birch_seed", "dynamictrees:apple_oak_seed", "dynamictrees:spruce_seed", "dynamictrees:cocoa_seed"]
+	#
+	#Pickup configuration for fishermans
+	#	(takes effect after restart)
+	#	Items in this list will be picked up, for example: ["minecraft:sugar", "minecraft:stone", ...]
+	FishermanPickup = ["minecraft:tropical_fish", "minecraft:pufferfish", "naturalist:catfish", "naturalist:bass"]
+

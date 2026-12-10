@@ -5,7 +5,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62b47a?style=for-the-badge)
 ![Forge](https://img.shields.io/badge/Forge-47.4.29-e04e2b?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-17-f89820?style=for-the-badge)
-![Mods](https://img.shields.io/badge/Mods-56-blue?style=for-the-badge)
+![Mods](https://img.shields.io/badge/Mods-57-blue?style=for-the-badge)
 ![Jogadores](https://img.shields.io/badge/Jogadores-10-8a2be2?style=for-the-badge)
 ![Acesso](https://img.shields.io/badge/Acesso-Whitelist-red?style=for-the-badge)
 
@@ -30,9 +30,9 @@
 
 | Pasta / arquivo | Para quê |
 |---|---|
-| `mods/` | 56 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
+| `mods/` | 57 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
 | `config/` | Configuração de cada mod |
-| `defaultconfigs/` | Padrões aplicados a mundos novos (Open Parties and Claims, Spice of Life) |
+| `defaultconfigs/` | Padrões aplicados a mundos novos (Recruits, Workers, Spice of Life) |
 | `kubejs/` | Regras próprias em JavaScript e datapacks (fome, peso, apodrecimento, borda) |
 | `world/` | O mundo atual, com o datapack `riqueza` e as `serverconfig` |
 | `Ferramentas/` | Scripts de sorteio de mundo e de exportação |
@@ -63,7 +63,7 @@
 | **Monstros** | ❌ Não nascem (`spawn-monsters=false`) |
 | **Proteção do spawn** | 0 |
 | **Distância de visão / simulação** | 8 / 6 chunks |
-| **Memória** | `-Xms1G -Xmx3G` com flags G1GC (em `user_jvm_args.txt`) |
+| **Memória** | `-Xms1G -Xmx4G` com flags G1GC (em `user_jvm_args.txt`) |
 
 > 🌐 Para jogar de fora da rede, libere no roteador a porta **25565 (TCP)** e a **24454 (UDP)** para o voice chat.
 
@@ -96,9 +96,8 @@ Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
 | **`apodrecer_extras.js`** | Faz as comidas de Delightful, Expanded Delight, Corn Delight, Fruits Delight e Naturalist apodrecerem no prazo padrão |
 | **`borda_auto.js`** | Define a borda do mundo na primeira vez que um mundo novo é ligado |
 | **`limite_mapa.js`** | Limite leste-oeste de ±600 |
+| **`doencas_pos_boot.js`** | Conserta o *disease* com o Recruits: o *disease* cria as doenças ao carregar o mundo, mas o Recruits ainda não está pronto e o comando falha. O script espera ~10 s depois de ligar e cria as doenças se o mundo ficou sem nenhuma |
 | **`receitas_extras.js`** | Receitas para itens sem receita: padrões de estandarte no cortador de pedra (papel), bola de fogo e tinta no lugar do fragmento de prismarinho nas roupas *kraken* |
-| **`pontos_nacao.js`** | `/tkpontos <quantidade> [nação]`: OP dá ou tira pontos de nação |
-| **`terra_nacao.js`** | `/tkterra`: compra o chunk atual com pontos da nação (claim pelo OPAC). `/tkterra preco`, `/tkterra soltar` e `/tkterra nome [texto]` (nome das áreas no mapa) |
 
 ### ⚖️ Peso (KG Weight)
 Definido em `kubejs/data/totalen_peso/functions/aplicar.mcfunction`:
@@ -167,27 +166,44 @@ O sorteio é **equilibrado**: dá preferência aos grupos com menos recursos, pa
 ### 🌍 Geração de mundo
 **Continents** 26.2 · **Terralith** 2.5.4 · **Temperature Bands** 3.0.2 · **Chunky** 1.3.146 (pré-gera chunks) · **Lithostitched** 1.4.12 · **MoreDensityFunctions** 2.2.1
 
-### 🏰 Nações e proteção
+### 🏰 Facções, claims e guerra
 | Mod | Versão | O que faz |
 |---|---|---|
-| **Open Parties and Claims** | 0.34.1 | Claims de chunks, forceload e grupos de jogadores |
-| **Nation Addon: Integrated Revamp** | 2026.1-2 | Nações e guerra sobre o OPAC |
+| **Villager Recruits** | 1.15.2 | Facções, diplomacia, **claim de território com proteção**, **cerco**, recrutas e mapa próprio |
+| **Villager Workers** | 2.1.0 | Trabalhadores contratáveis (fazenda, madeira, mineração, cozinha, mercado e mais), construídos sobre o Recruits |
 | **InControl** | 9.5.1 | Controle de spawns |
 
-**Nation Addon — regras ativas**
-- 🪙 Cada jogador online rende **20 pontos por hora** à sua nação.
-- 🏛️ Criar nação **não** exige tempo mínimo de jogo (`0`).
-- 🏰 Ao criar, a **capital** é claimada automaticamente no chunk atual.
-- 💰 Compra de terreno pelo `/tkterra`: **3 pontos** por chunk (base 3 + `costPerChunkOwned` × chunks do jogador, entre 1 e 50).
-- ⚠️ A compra de claims e os **outposts do próprio addon não funcionam** com o OPAC 0.34.1 (o addon procura um método que não existe e todo claim dele falha). Use `/tkterra`.
-- 🗺️ OPAC sem limites práticos: `maxClaimDistance = 200` e `maxPlayerClaims = 20000`.
-- 👑 OPs **não** ignoram as proteções das nações (`opBypass = false`).
-- 💬 O chat mostra o prefixo da nação e o cargo.
+Os dois primeiros são do mesmo autor de Small Ships e Banners e **precisam estar nos jogadores também**. Tudo é pago em **esmeraldas** (`RecruitCurrency`).
+
+**Como funciona**
+- 🛡️ **Facção:** criar custa **10** esmeraldas. Limite de **10 jogadores** e **150 recrutas** por facção.
+- 🗺️ **Claim:** território de 5x5 chunks por **64** esmeraldas, com **15** por chunk extra, até **50 chunks**. Pelo código do mod, quem não é da facção não quebra, coloca nem interage por padrão (lido no bytecode; **ainda não testado em jogo**). Criativo com permissão de OP passa. Existe um mapa próprio, com claims e névoa de guerra.
+- ⚔️ **Cerco:** exige **10 recrutas** e **10 minutos** para conquistar. Só pode começar **com o dono do claim online** (`SiegeRequiresOwnerOnline`).
+- 🤝 **Diplomacia:** aliado, neutro, inimigo e embargo, pela tela da facção.
+- 🧑‍🌾 **Workers:** a área de trabalho só pode ser colocada em **claim da própria facção**. Contratar custa de 10 (fazendeiro e pescador) a 30 esmeraldas (mercador, entregador e artesão).
+- 🪖 **Recrutas:** até **25 por jogador**; contratar custa a partir de 4 esmeraldas (recruta comum), mais caro para arqueiros e cavaleiros.
+
+**Configurações aplicadas** (em `defaultconfigs/recruits-server.toml` e `workers-server.toml`, valem para mundo novo)
+
+| Chave | Padrão do mod | Aqui |
+|---|---|---|
+| `MaxPlayersInFaction` | 5 | **10** |
+| `MaxRecruitsForPlayer` | 100 | **25** |
+| `MaxNPCsInFaction` | 500 | **150** |
+| `ShouldRecruitPatrolsSpawn` | true | **false** (sem patrulhas aleatórias) |
+| `OverrideIronGolemSpawn` | true | **false** (golems vanilla nas vilas) |
+| `RecruitsChunkLoading` | true | **false** (recruta não segura chunks) |
+| `SiegeRequiresOwnerOnline` | false | **true** |
+| `ShouldWorkAreaOnlyBeInFactionClaim` (Workers) | false | **true** |
+| `VillagerBreedMixinEnabled` (Workers) | true | **false** |
+| `BuildMode` (Workers) | FREE | FREE (o cliente pode usar scans locais) |
+
+Em mundo já criado, o arquivo que vale é `world/serverconfig/<mod>-server.toml`.
 
 **InControl — spawns negados:** mobs hostis em geral, além de fantasma (*phantom*), slime, cubo de magma, hoglin e piglin bruto.
 
 ### ⚔️ Era colonial e transporte
-**Musket Mod** 1.5.4 · **Colonial Cannons** 1.0.2 · **Colonial Clothing** 1.20.1 · **Banners** 1.0.1 · **Immersive Paintings** 0.6.13 · **Small Ships** 2.0.2 · **AstikorCarts Redux** 1.2.5 · **Traveling Merchant Wagon** 1.0.4 · **Craftable Horse Armors** · **Craftable Saddles** 1.0.0
+**Musket Mod** 1.5.4 · **Colonial Cannons** 1.0.2 · **Colonial Clothing** 1.20.1 · **Banners** 1.0.1 · **Immersive Paintings** 0.6.13 · **Small Ships** 2.0.2 · **Craftable Horse Armors** · **Craftable Saddles** 1.0.0
 
 ### ❄️ Sobrevivência
 | Mod | Versão | Configuração destacada |
@@ -200,12 +216,14 @@ O sorteio é **equilibrado**: dá preferência aos grupos com menos recursos, pa
 | **KG Weight** | 3.1.0 | −5% de velocidade a cada 50 kg |
 | **Inventory Lock** | 1.0.2 | Começa com **18 slots** liberados |
 | **Naturalist** | 4.0.3 | Nova fauna |
+| **DragN's Livestock Overhaul** | 3.9.4 | Reformulação dos animais de fazenda |
+| **disease** | 11 | Doenças (o jar não traz descrição) |
 
 ### 🍽️ Culinária
 **Farmer's Delight** 1.3.4 · **Delightful** 3.8.1 · **Expanded Delight** 0.3.2 · **Fruits Delight** 1.1.4 · **Corn Delight** 1.2.11 · **Craftable Slime Balls** 1.0.0
 
 ### 🧰 Utilidades
-**Simple Voice Chat** 2.6.27 · **JEI** 15.75.0.244 · **Xaero's Minimap** 26.6.0 · **Xaero's World Map** 1.47.0 · **Supplementaries** 3.1.45 · **Emotecraft** 2.2.7 · **Wakes** 1.4.1 (ondulações na água; precisa estar no servidor para os jogadores com o pacote complementar entrarem)
+**Simple Voice Chat** 2.6.27 · **JEI** 15.75.0.244 · **Xaero's Minimap** 26.6.0 · **Xaero's World Map** 1.47.0 · **Supplementaries** 3.1.45 · **Emotecraft** 2.2.7 · **Patchouli** 85 (livros de guia dos mods) · **Wakes** 1.4.1 (ondulações na água; precisa estar no servidor para os jogadores com o pacote complementar entrarem)
 
 ### ⚡ Desempenho
 **ModernFix** 5.28.9 · **Ferrite Core** 6.0.1
@@ -239,6 +257,8 @@ O pacote do **servidor** leva o mundo, whitelist e ops, e deixa de fora logs, o 
 - **Jogador não entra** → falta o nick na whitelist: `whitelist add <nick>`.
 - **Sem voz** → libere a porta UDP `24454`.
 - **Lag** → rode `/spark profiler` e veja o relatório.
+- **Log com `NullPointerException` em `FactionEvents.onTypeCommandEvent` ao ligar** → é esperado: o *disease* roda comandos ao carregar o mundo, antes de o Recruits estar pronto. O `doencas_pos_boot.js` cria as doenças depois (procure `[doencas_pos_boot] doencas criadas` no log do KubeJS). Os erros em si podem ficar.
+- **Erros do *DragN's Livestock Overhaul* no log** (`tfc:`, `medievalembroidery:`, itens desconhecidos) → ele traz receitas, loot e avanços para mods que não estão no servidor. Só as partes que dependem desses mods são ignoradas.
 - **Pesos não aplicados** → o 1º jogador precisa entrar com a **mão vazia** num mundo novo.
 
 ---

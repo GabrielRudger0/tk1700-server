@@ -74,7 +74,7 @@
 | Regra | Como funciona |
 |---|---|
 | **Continentes** | *Continents* + *Terralith* + *Temperature Bands* formam massas de terra separadas por oceanos |
-| **Faixas de clima** | Tamanho de faixa `275` e ondulação `0.1` (ajustados na 2ª etapa do sorteio) |
+| **Faixas de clima** | Tamanho de faixa `275` e ondulação `0.1` (ajustados na 2ª etapa do sorteio). Deslocamento `bandPositionShift = 0.25` em `config/temperaturebands-common.toml`: centro do mapa temperado, **frio ao norte** (neve na ilha norte) e **calor ao sul**. Vale só para mundos novos |
 | **Borda norte-sul** | `worldborder` de **2200 blocos**, centro `0 0` (de −1100 a 1100), definida automaticamente uma única vez por `borda_auto.js` |
 | **Limite leste-oeste** | **±600 blocos**, com `limite_mapa.js`. Quem passa é trazido de volta, com o aviso *"Fim das cartas conhecidas"* |
 | **Tamanho máximo** | `max-world-size=5000` |

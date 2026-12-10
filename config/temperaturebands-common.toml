@@ -21,7 +21,7 @@
 	#   want to use a mod like 'Biome Spawn Point' too.
 	#Default: 0.25
 	#Range: 0.0 ~ 1.0
-	bandPositionShift = 0.0
+	bandPositionShift = 0.25
 	#
 	#[useVerticalBands] will, if true, use vertical instead of horizontal.
 	useVerticalBands = false

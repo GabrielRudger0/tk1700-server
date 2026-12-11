@@ -5,7 +5,7 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62b47a?style=for-the-badge)
 ![Forge](https://img.shields.io/badge/Forge-47.4.29-e04e2b?style=for-the-badge)
 ![Java](https://img.shields.io/badge/Java-17-f89820?style=for-the-badge)
-![Mods](https://img.shields.io/badge/Mods-57-blue?style=for-the-badge)
+![Mods](https://img.shields.io/badge/Mods-58-blue?style=for-the-badge)
 ![Jogadores](https://img.shields.io/badge/Jogadores-10-8a2be2?style=for-the-badge)
 ![Acesso](https://img.shields.io/badge/Acesso-Whitelist-red?style=for-the-badge)
 
@@ -30,7 +30,7 @@
 
 | Pasta / arquivo | Para quê |
 |---|---|
-| `mods/` | 57 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
+| `mods/` | 58 mods do servidor (veja a [lista](#-lista-completa-de-mods)) |
 | `config/` | Configuração de cada mod |
 | `defaultconfigs/` | Padrões aplicados a mundos novos (Recruits, Workers, Spice of Life) |
 | `kubejs/` | Regras próprias em JavaScript e datapacks (fome, peso, apodrecimento, borda) |
@@ -73,8 +73,10 @@
 
 | Regra | Como funciona |
 |---|---|
-| **Continentes** | *Continents* + *Terralith* + *Temperature Bands* formam massas de terra separadas por oceanos |
-| **Faixas de clima** | Tamanho de faixa `275` e ondulação `0.1` (ajustados na 2ª etapa do sorteio). Deslocamento `bandPositionShift = 0.25` em `config/temperaturebands-common.toml`: centro do mapa temperado, **frio ao norte** (neve na ilha norte) e **calor ao sul**. Vale só para mundos novos |
+| **Continentes e ilhas** | Desenhados pelo sorteio (`sortear_riqueza.ps1` + *MoreDensityFunctions*): **3 continentes** (1 grande e 2 médios, com penínsulas, golfos e mares internos) e **7 a 10 ilhas**, 2 delas polares. Mar em volta de todo o mapa. Formato diferente a cada sorteio |
+| **Relevo** | Interior baixo e suave, com **uma cordilheira** em cada continente. **Picos altos são raros**: cerca de metade dos continentes ganha um maciço com picos nevados |
+| **Clima realista** | Equador no centro do mapa (`Z = 0`) e frio nos dois polos (norte e sul). Do equador para fora: **selva → savana → deserto → temperado → taiga → tundra e neve**. A umidade segue a latitude e a distância do mar; o litoral baixo e úmido vira pântano ou mangue. Faixa `190`, ondulação `0.25` e posição `0`, ajustados na 2ª etapa do sorteio em `world/temperaturebands.prop` (o `bandPositionShift` do `config/temperaturebands-common.toml` é sobrescrito) |
+| **Biomas** | Os biomas de fantasia do Terralith (ilhas flutuantes, ametista, luar, cogumelos, picos de gelo etc.) são trocados por parecidos realistas. Cerca de 100 dos 129 biomas possíveis aparecem por mundo. Praias com **coqueiros** (*Ecologics*). Vale só para mundos novos |
 | **Borda do mundo** | `worldborder` de **2400 blocos**, centro `0 0`, definida automaticamente uma única vez por `borda_auto.js` (a flag `_v2` reaplica uma vez em mundos que tinham a borda antiga de 2200) |
 | **Limite do mapa** | Retângulo de **2400 × 2200 blocos** (leste-oeste ±1200, norte-sul ±1100), com `limite_mapa.js`. Quem passa é trazido de volta, com o aviso *"Fim das cartas conhecidas"* |
 | **Tamanho máximo** | `max-world-size=5000` |
@@ -98,7 +100,10 @@ Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
 | **`borda_auto.js`** | Define a borda do mundo (2400) na primeira vez que um mundo novo é ligado |
 | **`limite_mapa.js`** | Limite do mapa: leste-oeste ±1200, norte-sul ±1100 |
 | **`doencas_pos_boot.js`** | Conserta o *disease* com o Recruits: o *disease* cria as doenças ao carregar o mundo, mas o Recruits ainda não está pronto e o comando falha. O script espera ~10 s depois de ligar e cria as doenças se o mundo ficou sem nenhuma |
+| **`contagem_mobs.js`** | `/tkmobs` (OP) conta os mobs carregados no overworld por categoria e tipo; `/tkmobs perto` conta num raio de 128 blocos de cada jogador. Só lê, não muda nada |
 | **`receitas_extras.js`** | Receitas para itens sem receita: padrões de estandarte no cortador de pedra (papel), bola de fogo e tinta no lugar do fragmento de prismarinho nas roupas *kraken* |
+
+Em `kubejs/startup_scripts/`, o **`doencas_sem_trava.js`** impede que mobs peguem doença do *disease*: um mob doente sem jogador por perto fazia o mod entrar em loop e o servidor travava (watchdog de 60 s). Mobs que já estavam doentes são curados ao carregar. Exige reiniciar o servidor.
 
 ### ⚖️ Peso (KG Weight)
 Definido em `kubejs/data/totalen_peso/functions/aplicar.mcfunction`:
@@ -114,14 +119,22 @@ Datapack `kubejs/data/totalen_spoil/` com 5 categorias de prazo: `perishable`, `
 
 ## 🎲 Sortear um mundo novo
 
-O sorteio decide **quais grupos de biomas são ricos em cada recurso**. Fora deles o recurso fica raro ou ausente, o que cria motivo para comércio e guerra entre as regiões.
+O sorteio desenha o **mapa** (continentes, ilhas, cordilheiras e clima, veja *Mundo e fronteiras* acima) e decide **quais grupos de biomas são ricos em cada recurso**. Fora deles o recurso fica raro ou ausente, o que cria motivo para comércio e guerra entre as regiões. A semente do mundo é a mesma do sorteio, então cada sorteio dá um mapa diferente.
 
 ### Passo a passo
 1. **Servidor desligado.** Rode **`sortear.bat`** e confirme com `S`. O mundo atual é movido para `mundos_antigos/` (nada se perde).
-2. O script sorteia os recursos e grava o datapack em `world/datapacks/riqueza`.
+2. O script sorteia o mapa e os recursos e grava o datapack em `world/datapacks/riqueza`.
 3. Ligue pelo **`run.bat`**, espere o `Done`, **não entre no jogo**, digite `stop` e feche.
 4. Rode o **`sortear.bat` de novo** para ajustar o clima (faixas de temperatura).
 5. Ligue o servidor: o mundo está pronto. 🎉
+
+### 🔍 Ver o mapa antes (opcional)
+`powershell -ExecutionPolicy Bypass -File Ferramentas\previa_mundo.ps1` gera o mundo numa **cópia** do servidor (em `%LOCALAPPDATA%\tk1700_previa`, sem tocar no mundo de verdade nem na porta 25565), pré-gera o mapa com o Chunky e desenha em `Ferramentas/previas/`:
+- `mapa_<semente>.png`: relevo visto de cima;
+- `mapa_<semente>_biomas.png`: biomas por cor, com legenda;
+- vilas marcadas com **bolas vermelhas** nas duas imagens.
+
+Leva uns 25 minutos e usa 3 GB de RAM. Gostou? Crie o mundo de verdade com `novo_mundo.ps1 -Semente <semente>`. `-SoDesenhar` só redesenha a última prévia.
 
 ### O que é sorteado
 
@@ -165,7 +178,7 @@ O sorteio é **equilibrado**: dá preferência aos grupos com menos recursos, pa
 | **spark** | 1.10.53 | Profiler para medir desempenho e achar lag |
 
 ### 🌍 Geração de mundo
-**Continents** 26.2 · **Terralith** 2.5.4 · **Temperature Bands** 3.0.2 · **Chunky** 1.3.146 (pré-gera chunks) · **Lithostitched** 1.4.12 · **MoreDensityFunctions** 2.2.1
+**Continents** 26.2 · **Terralith** 2.5.4 · **Temperature Bands** 3.0.2 · **Chunky** 1.3.146 (pré-gera chunks) · **Lithostitched** 1.4.12 · **MoreDensityFunctions** 2.2.1 · **Ecologics** 2.2.7 (coqueiros e conchas na praia, nogueiras e esquilos na planície, pinguins na neve; **precisa estar nos jogadores também**)
 
 ### 🏰 Facções, claims e guerra
 | Mod | Versão | O que faz |
@@ -241,7 +254,8 @@ Em mundo já criado, o arquivo que vale é `world/serverconfig/<mod>-server.toml
 | Arquivo | Função |
 |---|---|
 | `sortear.bat` → `novo_mundo.ps1` | Cria mundo novo em duas etapas (guarda o antigo em `mundos_antigos/`) |
-| `Ferramentas/sortear_riqueza.ps1` | Sorteia a riqueza por bioma e gera o datapack |
+| `Ferramentas/sortear_riqueza.ps1` | Sorteia o mapa e a riqueza por bioma e gera o datapack |
+| `Ferramentas/previa_mundo.ps1` | Gera o mundo numa cópia e desenha relevo, biomas e vilas em `Ferramentas/previas/` |
 | `exportar.bat` → `exportar.ps1` | Gera os pacotes `servidor` e `jogadores` na pasta `Exportar` (sem zip) |
 
 O pacote do **servidor** leva o mundo, whitelist e ops, e deixa de fora logs, o banco do LuckPerms e o resultado do último sorteio. O pacote dos **jogadores** leva os mods (sem LuckPerms, spark e Simple Backups, mas com o Embeddium), só o `inventory_lock-common.toml` na `config` e o instalador do Forge.

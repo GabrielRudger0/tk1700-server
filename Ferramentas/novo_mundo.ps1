@@ -3,8 +3,10 @@
 # 2a vez (depois de ligar e dar stop pelo run.bat): ajusta o clima.
 param(
   [string]$Servidor = (Join-Path $PSScriptRoot '..'),
-  [int]$FaixaClima = 275,
-  [string]$OndulacaoClima = '0.1'
+  [int]$FaixaClima = 190,
+  [string]$OndulacaoClima = '0.25',
+  [string]$PosicaoClima = '0.0',   # 0 = faixa quente em Z=0 (equador no centro), frio nas bordas norte/sul
+  [int]$Semente = -1            # -1 = aleatoria; use a semente de uma previa (previa_mundo.ps1) para repetir o mapa
 )
 $ErrorActionPreference = 'Stop'
 $srv = (Resolve-Path -LiteralPath $Servidor).Path
@@ -27,6 +29,8 @@ if (Test-Path -LiteralPath $marca) {
   if ($texto -notmatch 'configBandSize=' -or $texto -notmatch 'configNoiseFactor=') { throw "Chaves de clima nao encontradas em $prop" }
   $texto = $texto -replace 'configBandSize=\d+', "configBandSize=$FaixaClima"
   $texto = $texto -replace 'configNoiseFactor=[\d.]+', "configNoiseFactor=$OndulacaoClima"
+  if ($texto -match 'configPosShift=') { $texto = $texto -replace 'configPosShift=[\d.]+', "configPosShift=$PosicaoClima" } else { $texto += "
+configPosShift=$PosicaoClima" }
   [System.IO.File]::WriteAllText($prop, $texto, (New-Object System.Text.UTF8Encoding $false))
   $terreno = Join-Path $guarda ('terreno_sem_clima_' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
   New-Item -ItemType Directory -Force -Path $terreno | Out-Null
@@ -49,7 +53,7 @@ if (Test-Path -LiteralPath $world) {
   catch { throw "Nao consegui mover a pasta world. Feche janelas do Explorador abertas nela e tente de novo." }
   Write-Host "Mundo anterior guardado em: $destino" -ForegroundColor Yellow
 }
-& (Join-Path $PSScriptRoot 'sortear_riqueza.ps1') -Servidor $srv
+& (Join-Path $PSScriptRoot 'sortear_riqueza.ps1') -Servidor $srv -Semente $Semente
 [System.IO.File]::WriteAllText($marca, "Falta ajustar o clima: ligue pelo run.bat, digite stop e rode o sortear.bat de novo.")
 Write-Host ""
 Write-Host "Sorteio pronto. Agora:" -ForegroundColor Green

@@ -137,6 +137,7 @@ function Gravar([string]$rel, [string]$conteudo) {
 function Lista([string[]]$itens) { '[' + (($itens | ForEach-Object { '"' + $_ + '"' }) -join ', ') + ']' }
 
 Gravar 'pack.mcmeta' '{ "pack": { "pack_format": 15, "description": "Riqueza sorteada por bioma" } }'
+
 
 # tags dos grupos
 foreach ($g in $todos) {
@@ -275,58 +276,246 @@ foreach ($c in $culturas.Keys) {
   Gravar ("data\farmersdelight\forge\biome_modifier\" + $d.arq + '.json') ("{`n  `"type`": `"farmersdelight:add_features_by_filter`",`n  `"allowed_biomes`": `"#riqueza:rico/$c`",`n  `"features`": `"farmersdelight:" + $d.feat + "`",`n  `"step`": `"vegetal_decoration`"`n}`n")
 }
 
-# ---------- 3 ilhas fixas (mod More Density Functions) ----------
-# Substitui o "continents" do jogo/Continents: so existe terra nas ilhas abaixo.
-# x,z = centro; rx,rz = raio leste-oeste e norte-sul, em blocos. A semente muda so o contorno.
+# ---------- mapa: 3 continentes + ilhas (mod More Density Functions) ----------
+# Substitui o "continents" do jogo/Continents: so existe terra nos lobulos sorteados abaixo.
+# Cada continente e a uniao de varias elipses (lobulos), para o contorno nao parecer uma elipse;
+# as ilhas sao elipses menores. Tudo fica dentro do mapa (limite_mapa.js: X +-1200, Z +-1100),
+# com mar entre as terras e em volta de tudo. A mesma semente sempre gera o mesmo mapa.
 if (-not (Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter 'moredensityfunctions*.jar')) {
   throw "Mod More Density Functions nao encontrado em $srv\mods"
 }
-# formato sorteado (mesma semente do sorteio): ilhas alongadas e giradas, dentro do mapa de 1200 x 2200
-$DistanciaMinima = 720   # distancia minima entre os centros (sobra mar entre elas)
-$limiteX = 230; $limiteZ = 700
-$rngIlhas = New-Object System.Random (HashTexto "$Semente|ilhas")
-$ilhas = @()
-for ($tentativa = 0; $tentativa -lt 40000 -and $ilhas.Count -lt 3; $tentativa++) {
-  if ($tentativa % 200 -eq 0) { $ilhas = @() }   # recomeca se travou numa posicao ruim
-  $cx = $rngIlhas.Next(-$limiteX, $limiteX + 1)
-  $cz = $rngIlhas.Next(-$limiteZ, $limiteZ + 1)
-  $perto = @($ilhas | Where-Object { [Math]::Sqrt([Math]::Pow($_.x - $cx, 2) + [Math]::Pow($_.z - $cz, 2)) -lt $DistanciaMinima })
-  if ($perto.Count -eq 0) {
-    $ilhas += @{ x = $cx; z = $cz
-      comprido = $rngIlhas.Next(310, 391)   # meio comprimento, em blocos
-      largo    = $rngIlhas.Next(230, 301)   # meia largura
-      angulo   = $rngIlhas.Next(50, 131) }  # graus; 90 = comprido no sentido norte-sul
-  }
+$MapaX = 1200; $MapaZ = 1100   # meio mapa (igual ao limite_mapa.js)
+$MargemMar = 160               # mar minimo entre a terra e a borda do mapa
+$CanalMin  = 180               # mar minimo entre os continentes
+$MarIlhas  = 90                # mar minimo entre uma ilha e qualquer outra terra
+$Folga     = 1.2               # o ruido do litoral empurra a costa para fora da elipse
+$Passo     = 40                # grade usada so para medir o mar entre as terras
+$rngMapa = New-Object System.Random (HashTexto "$Semente|mapa")
+
+function Lobulo($x, $z, $a, $b, $ang, $dono) {
+  @{ x = [double]$x; z = [double]$z; comprido = [double]$a; largo = [double]$b; angulo = [double]$ang; dono = $dono }
 }
-if ($ilhas.Count -lt 3) { throw "Nao consegui posicionar as 3 ilhas; diminua DistanciaMinima." }
-$FormaGrande = 0.45   # baias, cabos e peninsulas
-$RecorteFino = 0.18   # detalhe do litoral
+function DistLobulo($lb, [double]$px, [double]$pz) {
+  $r = $lb.angulo * [Math]::PI / 180; $c = [Math]::Cos($r); $s = [Math]::Sin($r)
+  $dx = $px - $lb.x; $dz = $pz - $lb.z
+  $u = ($dx * $c + $dz * $s) / $lb.comprido; $v = (-$dx * $s + $dz * $c) / $lb.largo
+  [Math]::Sqrt($u * $u + $v * $v)
+}
+function Extensao($lb) {
+  $r = $lb.angulo * [Math]::PI / 180; $c = [Math]::Cos($r); $s = [Math]::Sin($r)
+  @(([Math]::Sqrt([Math]::Pow($lb.comprido * $c, 2) + [Math]::Pow($lb.largo * $s, 2)) * $Folga),
+    ([Math]::Sqrt([Math]::Pow($lb.comprido * $s, 2) + [Math]::Pow($lb.largo * $c, 2)) * $Folga))
+}
+function CabeNoMapa($lb) {
+  $e = Extensao $lb
+  ([Math]::Abs($lb.x) + $e[0] -le $MapaX - $MargemMar) -and ([Math]::Abs($lb.z) + $e[1] -le $MapaZ - $MargemMar)
+}
+function Celulas($lobulos) {
+  $cel = @{}
+  foreach ($lb in $lobulos) {
+    $e = Extensao $lb
+    $i0 = [Math]::Floor(($lb.x - $e[0]) / $Passo); $i1 = [Math]::Ceiling(($lb.x + $e[0]) / $Passo)
+    $j0 = [Math]::Floor(($lb.z - $e[1]) / $Passo); $j1 = [Math]::Ceiling(($lb.z + $e[1]) / $Passo)
+    for ($i = $i0; $i -le $i1; $i++) { for ($j = $j0; $j -le $j1; $j++) {
+      $k = "$i,$j"
+      if (-not $cel.ContainsKey($k) -and (DistLobulo $lb ($i * $Passo) ($j * $Passo)) -lt $Folga) { $cel[$k] = $lb.dono }
+    } }
+  }
+  $cel
+}
+# verdadeiro se alguma celula de $novas fica a menos de $minimo blocos de terra de outro dono em $base
+function Encosta($novas, $base, [double]$minimo) {
+  $raio = [int][Math]::Ceiling($minimo / $Passo)
+  foreach ($k in $novas.Keys) {
+    $p = $k.Split(','); $i = [int]$p[0]; $j = [int]$p[1]; $dono = $novas[$k]
+    for ($di = -$raio; $di -le $raio; $di++) { for ($dj = -$raio; $dj -le $raio; $dj++) {
+      if ($di * $di + $dj * $dj -gt $raio * $raio) { continue }
+      $o = $base["$($i + $di),$($j + $dj)"]
+      if ($o -and $o -ne $dono) { return $true }
+    } }
+  }
+  $false
+}
+
+# 3 continentes em volta do centro (angulo inicial sorteado, cerca de 120 graus entre eles).
+# Um e grande e os outros dois medios; a direcao do corpo principal e livre (0 a 180 graus);
+# os lobulos extras nascem colados em qualquer lobulo ja existente (formam bracos e penisulas
+# em cadeia); e as vezes uma "mordida" de mar abre um golfo ou mar interno.
+$NumContinentes = 3
+$AlcancePolar = 800   # pelo menos um continente chega a |Z| >= 760 (faixa de neve)
+$donosCont = @('A', 'B', 'C')
+$lobulos = $null; $golfos = @()
+$escalaTent = 1.0
+for ($t = 0; $t -lt 3000 -and -not $lobulos; $t++) {
+  if ($t -gt 0 -and $t % 600 -eq 0) { $escalaTent *= 0.93 }   # se nao encaixa, encolhe um pouco
+  $grande = $rngMapa.Next($NumContinentes)
+  $giro = $rngMapa.NextDouble() * 2 * [Math]::PI
+  $tent = @(); $golfosTent = @()
+  for ($k = 0; $k -lt $NumContinentes; $k++) {
+    $dono = $donosCont[$k]
+    $tam = $escalaTent * $(if ($k -eq $grande) { 1.1 + 0.165 * $rngMapa.NextDouble() } else { 0.79 + 0.18 * $rngMapa.NextDouble() })
+    $ang = $giro + $k * 2 * [Math]::PI / $NumContinentes + ($rngMapa.NextDouble() - 0.5) * 0.6
+    $raioC = $rngMapa.Next(480, 640)
+    $cx = [int]($raioC * [Math]::Cos($ang)); $cz = [int]($raioC * [Math]::Sin($ang) * $MapaZ / $MapaX * 1.15)
+    # metade das vezes o corpo principal fica no sentido norte-sul (atravessa varios climas)
+    $angP = if ($rngMapa.NextDouble() -lt 0.5) { $rngMapa.Next(65, 116) } else { $rngMapa.Next(0, 180) }
+    $principal = Lobulo $cx $cz ($tam * $rngMapa.Next(400, 541)) ($tam * $rngMapa.Next(210, 311)) $angP $dono
+    $meus = @($principal)
+    $extras = $rngMapa.Next(4, 7)
+    for ($e = 0; $e -lt $extras; $e++) {
+      $pai = $meus[$rngMapa.Next($meus.Count)]
+      $a = $rngMapa.NextDouble() * 2 * [Math]::PI
+      $dd = $pai.comprido * (0.55 + 0.35 * $rngMapa.NextDouble())
+      $f2 = 0.5 + 0.3 * $rngMapa.NextDouble()
+      $meus += Lobulo ($pai.x + $dd * [Math]::Cos($a)) ($pai.z + $dd * [Math]::Sin($a)) ($pai.comprido * $f2) ($pai.largo * $f2 * (0.7 + 0.4 * $rngMapa.NextDouble())) ($rngMapa.Next(0, 180)) $dono
+    }
+    $tent += $meus
+    if ($rngMapa.NextDouble() -lt 0.5) {
+      $a = $rngMapa.NextDouble() * 2 * [Math]::PI; $dd = $principal.comprido * (0.4 + 0.4 * $rngMapa.NextDouble())
+      $golfosTent += Lobulo ($cx + $dd * [Math]::Cos($a)) ($cz + $dd * [Math]::Sin($a)) ($tam * $rngMapa.Next(120, 221)) ($tam * $rngMapa.Next(70, 141)) ($rngMapa.Next(0, 180)) "golfo$dono"
+    }
+  }
+  if (@($tent | Where-Object { -not (CabeNoMapa $_) }).Count -gt 0) { continue }
+  # alguma terra precisa chegar perto dos polos (neve em terra); depois de 2000 tentativas, desiste disso
+  $alcance = ($tent | ForEach-Object { [Math]::Abs($_.z) + (Extensao $_)[1] / $Folga } | Measure-Object -Maximum).Maximum
+  if ($t -lt 2000 -and $alcance -lt $AlcancePolar) { continue }
+  $cel = Celulas $tent
+  if (-not (Encosta $cel $cel $CanalMin)) { $lobulos = $tent; $terra = $cel; $golfos = $golfosTent }
+}
+if (-not $lobulos) { throw "Nao consegui encaixar os $NumContinentes continentes; diminua CanalMin ou MargemMar." }# ilhas: 7 a 10. As duas primeiras sao polares (uma ao norte, outra ao sul, |Z| 740 a 860);
+# as outras misturam medias e pequenas e podem formar arquipelagos (mar minimo menor).
+$querIlhas = $rngMapa.Next(7, 11); $nIlhas = 0
+$sinalPolar = $rngMapa.Next(2) * 2 - 1
+for ($t = 0; $t -lt 12000 -and $nIlhas -lt $querIlhas; $t++) {
+  $dono = "I$($nIlhas + 1)"
+  $polar = $nIlhas -lt 2 -and $t -lt 6000
+  if ($polar) {
+    $sinal = if ($nIlhas -eq 0) { $sinalPolar } else { -$sinalPolar }
+    $iz = $sinal * $rngMapa.Next(740, 861); $ca = $rngMapa.Next(110, 199); $cb = $rngMapa.Next(72, 133)
+  } else {
+    $iz = $rngMapa.Next(-$MapaZ, $MapaZ + 1)
+    if ($rngMapa.NextDouble() -lt 0.4) { $ca = $rngMapa.Next(132, 221); $cb = $rngMapa.Next(77, 144) }
+    else { $ca = $rngMapa.Next(55, 111); $cb = $rngMapa.Next(38, 78) }
+  }
+  $ilha = Lobulo ($rngMapa.Next(-$MapaX, $MapaX + 1)) $iz $ca $cb ($rngMapa.Next(0, 180)) $dono
+  if (-not (CabeNoMapa $ilha)) { continue }
+  $celIlha = Celulas @($ilha)
+  if (Encosta $celIlha $terra $MarIlhas) { continue }
+  $lobulos += $ilha; $nIlhas++
+  foreach ($k in $celIlha.Keys) { $terra[$k] = $dono }
+}
+$FormaGrande = 0.35   # baias, cabos e peninsulas
+$RecorteFino = 0.15   # detalhe do litoral
 function Num([double]$v) { $v.ToString('0.########', [Globalization.CultureInfo]::InvariantCulture) }
 function Op([string]$tipo, $a, $b) { '{"type":"minecraft:' + $tipo + '","argument1":' + $a + ',"argument2":' + $b + '}' }
-function Relativo([string]$e, [int]$centro) {
-  $pos = '{"type":"moredfs:' + $e + '_clamped_gradient","from_' + $e + '":-4000,"to_' + $e + '":4000,"from_value":-4000,"to_value":4000}'
-  Op 'add' $pos (Num (-$centro))
+function Gradiente([string]$e, [double]$de, [double]$ate, [double]$vDe, [double]$vAte) {
+  '{"type":"moredfs:' + $e + '_clamped_gradient","from_' + $e + '":' + (Num $de) + ',"to_' + $e + '":' + (Num $ate) + ',"from_value":' + (Num $vDe) + ',"to_value":' + (Num $vAte) + '}'
 }
+function Relativo([string]$e, [double]$centro) { Op 'add' (Gradiente $e -4000 4000 -4000 4000) (Num (-$centro)) }
 function Quadrado([string]$a) { '{"type":"minecraft:square","argument":' + $a + '}' }
-$dist = $null
-foreach ($i in $ilhas) {
+function DistElipse($i) {
   $cos = [Math]::Cos($i.angulo * [Math]::PI / 180); $sen = [Math]::Sin($i.angulo * [Math]::PI / 180)
   $dx = Relativo 'x' $i.x; $dz = Relativo 'z' $i.z
   $eixoA = Op 'add' (Op 'mul' $dx (Num ($cos / $i.comprido))) (Op 'mul' $dz (Num ($sen / $i.comprido)))
   $eixoB = Op 'add' (Op 'mul' $dx (Num (-$sen / $i.largo))) (Op 'mul' $dz (Num ($cos / $i.largo)))
-  $d = '{"type":"moredfs:sqrt","argument":' + (Op 'add' (Quadrado $eixoA) (Quadrado $eixoB)) + '}'
-  $dist = if ($dist) { Op 'min' $dist $d } else { $d }
+  '{"type":"moredfs:sqrt","argument":' + (Op 'add' (Quadrado $eixoA) (Quadrado $eixoB)) + '}'
 }
+$dist = $null; $distCont = $null
+foreach ($i in $lobulos) {
+  $d = DistElipse $i
+  $dist = if ($dist) { Op 'min' $dist $d } else { $d }
+  if ($donosCont -contains $i.dono) { $distCont = if ($distCont) { Op 'min' $distCont $d } else { $d } }
+}
+# golfos: dentro da "mordida" a distancia passa de 1 e vira mar (1.8 no centro, 1.0 na beira)
+foreach ($g in $golfos) { $dist = Op 'max' $dist (Op 'add' (Num 1.8) (Op 'mul' (Num -0.8) (DistElipse $g))) }
 function Ruido([string]$nome, [double]$forca) {
   Op 'mul' (Num $forca) ('{"type":"minecraft:noise","noise":"riqueza:' + $nome + '","xz_scale":1.0,"y_scale":0.0}')
 }
+# perto da borda do mapa a "distancia" cresce: garante mar em volta de tudo, mesmo com o ruido
+$borda = Op 'add' (Op 'add' (Gradiente 'x' ($MapaX - 140) ($MapaX - 20) 0 2) (Gradiente 'x' (-$MapaX + 140) (-$MapaX + 20) 0 2)) `
+                  (Op 'add' (Gradiente 'z' ($MapaZ - 140) ($MapaZ - 20) 0 2) (Gradiente 'z' (-$MapaZ + 140) (-$MapaZ + 20) 0 2))
 Gravar 'data\riqueza\worldgen\noise\forma.json' '{"firstOctave":-8,"amplitudes":[1.0,0.8]}'
 Gravar 'data\riqueza\worldgen\noise\litoral.json' '{"firstOctave":-6,"amplitudes":[1.0,0.8,0.5]}'
-Gravar 'data\riqueza\worldgen\density_function\ilhas_distancia.json' (Op 'add' $dist (Op 'add' (Ruido 'forma' $FormaGrande) (Ruido 'litoral' $RecorteFino)))
-# distancia (1 = litoral) -> continentalidade do jogo; mar aberto volta a ser profundo
-$pontos = @(@(0.0,0.4), @(0.45,0.2), @(0.75,0.03), @(0.92,-0.11), @(1.0,-0.19), @(1.15,-0.33), @(1.35,-0.42), @(1.7,-0.62))
+Gravar 'data\riqueza\worldgen\density_function\ilhas_distancia.json' (Op 'add' (Op 'add' $dist $borda) (Op 'add' (Ruido 'forma' $FormaGrande) (Ruido 'litoral' $RecorteFino)))
+# distancia (0 = centro de um lobulo, 1 = litoral) -> continentalidade do jogo.
+# O interior fica em "meio do continente" (0.25) e nao no "interior profundo", onde nascem os picos.
+$pontos = @(@(0.0,0.25), @(0.35,0.18), @(0.65,0.06), @(0.85,-0.06), @(0.95,-0.13), @(1.0,-0.19), @(1.12,-0.3), @(1.3,-0.42), @(1.6,-0.62))
 $pts = ($pontos | ForEach-Object { '{"location":' + (Num $_[0]) + ',"value":' + (Num $_[1]) + ',"derivative":0.0}' }) -join ','
-Gravar 'data\minecraft\worldgen\density_function\overworld\continents.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:cache_2d","argument":{"type":"minecraft:spline","spline":{"coordinate":"riqueza:ilhas_distancia","points":[' + $pts + ']}}}}')
+function Spline([string]$coord, $pontos) {
+  $pts = ($pontos | ForEach-Object { '{"location":' + (Num $_[0]) + ',"value":' + (Num $_[1]) + ',"derivative":0.0}' }) -join ','
+  '{"type":"minecraft:spline","spline":{"coordinate":"' + $coord + '","points":[' + $pts + ']}}'
+}
+# Cordilheira: uma faixa estreita (cerca de 90 blocos) ao longo do corpo principal de cada continente
+# chega ao "interior profundo" e ganha erosao baixa -> picos de verdade (neve nas latitudes frias).
+# O resto do continente continua baixo. So vale dentro da terra (mascara pela distancia do litoral).
+$cord = $null
+foreach ($dn in $donosCont) {
+  $pr = $lobulos | Where-Object { $_.dono -eq $dn } | Select-Object -First 1
+  if (-not $pr) { continue }
+  $faixa = Lobulo $pr.x $pr.z ($pr.comprido * 0.62) 45 $pr.angulo "cord$dn"
+  $d = DistElipse $faixa
+  $cord = if ($cord) { Op 'min' $cord $d } else { $d }
+}
+# Picos (raros): em cerca de metade dos continentes, um macico de uns 180 blocos num ponto da
+# cordilheira sobe mais (interior bem profundo + erosao minima) -> picos nevados/de pedra.
+$macico = $null; $nMacicos = 0
+$rngPico = New-Object System.Random (HashTexto "$Semente|picos")
+foreach ($dn in $donosCont) {
+  $pr = $lobulos | Where-Object { $_.dono -eq $dn } | Select-Object -First 1
+  if (-not $pr -or $rngPico.NextDouble() -ge 0.5) { continue }
+  $tt = ($rngPico.NextDouble() - 0.5) * $pr.comprido * 0.8
+  $ra = $pr.angulo * [Math]::PI / 180
+  $m = Lobulo ($pr.x + $tt * [Math]::Cos($ra)) ($pr.z + $tt * [Math]::Sin($ra)) 90 75 $pr.angulo "pico$dn"
+  $d = DistElipse $m
+  $macico = if ($macico) { Op 'min' $macico $d } else { $d }
+  $nMacicos++
+}
+if (-not $macico) { $macico = Num 9 }   # nenhum pico neste sorteio
+Gravar 'data\riqueza\worldgen\density_function\macico.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $macico (Ruido 'litoral' 0.2)) + '}')
+Write-Host "Picos: $nMacicos macico(s)"
+Gravar 'data\riqueza\worldgen\density_function\cordilheira.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $cord (Ruido 'litoral' 0.25)) + '}')
+$baseCont = Spline 'riqueza:ilhas_distancia' $pontos
+$cordCont = Spline 'riqueza:cordilheira' @(@(0.0,0.6), @(0.6,0.45), @(1.0,0.2), @(1.3,-1.0))
+$mascara  = Spline 'riqueza:ilhas_distancia' @(@(0.0,1.0), @(0.75,1.0), @(0.95,-1.0))
+Gravar 'data\minecraft\worldgen\density_function\overworld\continents.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:cache_2d","argument":' + (Op 'max' (Op 'max' $baseCont (Op 'min' $cordCont $mascara)) (Op 'min' (Spline 'riqueza:macico' @(@(0.0,0.9), @(0.7,0.6), @(1.0,0.3), @(1.3,-1.0))) $mascara)) + '}}')
+
+# ---------- umidade realista ----------
+# O jogo sorteia seco/umido com um ruido solto (deserto colado em selva). Aqui a umidade segue
+# a Terra: (1) latitude - chuvoso no equador (centro do mapa), faixa seca nos subtropicos,
+# umido nas latitudes medias e seco nos polos (bordas norte/sul); (2) continentalidade - o
+# interior dos continentes e mais seco que o litoral (ilhas sao umidas). Um pouco do ruido
+# original continua, para os biomas nao virarem faixas retas.
+# Combina com o clima do Temperature Bands com posShift 0 (quente em Z=0, frio em Z=+-1100),
+# que o novo_mundo.ps1 e o previa_mundo.ps1 ajustam.
+$UmidadeRuido = 0.35
+Gravar 'data\riqueza\worldgen\density_function\latitude.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:abs","argument":' + (Op 'mul' (Gradiente 'z' -4000 4000 -4000 4000) (Num (1.0 / $MapaZ))) + '}}')
+Gravar 'data\riqueza\worldgen\density_function\continente_distancia.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $distCont (Ruido 'forma' $FormaGrande)) + '}')
+#                 equador      tropical      subtropico seco             latitude media              frio          polo
+$porLatitude = @(@(0.0,0.55), @(0.09,0.45), @(0.14,0.0), @(0.18,-0.5), @(0.26,-0.6), @(0.31,-0.15), @(0.37,0.2), @(0.47,0.25), @(0.56,0.1), @(0.7,-0.2), @(1.0,-0.2))
+#                 interior      ->                         litoral      mar/ilhas
+$porInterior = @(@(0.0,-0.25), @(0.4,-0.15), @(0.7,-0.03), @(0.9,0.08), @(1.1,0.1), @(3.0,0.1))
+$umidade = Op 'add' (Op 'mul' (Num $UmidadeRuido) '{"type":"minecraft:shifted_noise","noise":"minecraft:vegetation","shift_x":"minecraft:shift_x","shift_y":0.0,"shift_z":"minecraft:shift_z","xz_scale":0.5,"y_scale":0.0}') `
+                    (Op 'add' (Spline 'riqueza:latitude' $porLatitude) (Spline 'riqueza:continente_distancia' $porInterior))
+Gravar 'data\minecraft\worldgen\density_function\overworld\vegetation.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:clamp","input":' + $umidade + ',"min":-1.0,"max":1.0}}')
+# ---------- relevo mais suave ----------
+# A erosao decide se o terreno e plano (erosao alta) ou montanhoso (erosao baixa). O Terralith
+# deriva o relevo e os biomas da "base_erosion"; aqui ela e comprimida e puxada para cima:
+# montanhas altas ficam raras, colinas e planicies comuns. Ajuste nos dois numeros abaixo.
+$ErosaoFator = 0.65   # 1 = jogo normal; menor = menos variacao
+$ErosaoBase  = 0.2    # 0 = jogo normal; maior = mais plano
+$ruidoErosao = Op 'mul' (Num $ErosaoFator) '{"type":"minecraft:shifted_noise","noise":"minecraft:erosion","shift_x":"minecraft:shift_x","shift_y":0.0,"shift_z":"minecraft:shift_z","xz_scale":0.4,"y_scale":0.0}'
+$eroCord   = Spline 'riqueza:cordilheira' @(@(0.0,-1.0), @(0.7,-0.7), @(1.0,0.0), @(1.4,0.0))
+$eroLitoral = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.0), @(0.72,0.0), @(0.88,0.35), @(1.0,0.35), @(1.12,0.0))
+Gravar 'data\minecraft\worldgen\density_function\overworld\base_erosion.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:clamp","input":' + (Op 'add' (Op 'add' (Num $ErosaoBase) $ruidoErosao) (Op 'add' (Op 'add' (Op 'min' $eroCord $mascara) $eroLitoral) (Spline 'riqueza:macico' @(@(0.0,-0.8), @(0.8,-0.4), @(1.1,0.0), @(2.0,0.0))))) + ',"min":-1.0,"max":1.0}}')
+
+# a semente do mundo tambem decide o litoral e o relevo: fica igual a semente do sorteio,
+# para o mapa sair igual a previa (previa_mundo.ps1) com a mesma semente
+$props = Join-Path $srv 'server.properties'
+if (Test-Path -LiteralPath $props) {
+  $txt = [System.IO.File]::ReadAllText($props)
+  $txt = [regex]::Replace($txt, '(?m)^level-seed=.*$', "level-seed=$Semente")
+  [System.IO.File]::WriteAllText($props, $txt, $utf8)
+}
 
 # ---------- biomas realistas ----------
 # Troca os biomas de fantasia do Terralith por parecidos. So vale para mundo NOVO.
@@ -343,6 +532,11 @@ $trocas = [ordered]@{
   skylands_autumn      = 'minecraft:deep_ocean'
   skylands_summer      = 'minecraft:deep_lukewarm_ocean'
   skylands_winter      = 'minecraft:deep_cold_ocean'
+  skylands             = 'minecraft:deep_ocean'
+  scarlet_mountains    = 'terralith:rocky_mountains'
+  emerald_peaks        = 'minecraft:jagged_peaks'
+  'minecraft:mushroom_fields' = 'minecraft:deep_ocean'
+  'minecraft:ice_spikes'      = 'minecraft:snowy_plains'
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $jarT = Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter 'Terralith*.jar' | Select-Object -First 1
@@ -352,7 +546,52 @@ try {
   $leitor = New-Object System.IO.StreamReader($zip.GetEntry('data/minecraft/dimension/overworld.json').Open())
   $dimensao = $leitor.ReadToEnd(); $leitor.Close()
 } finally { $zip.Dispose() }
-foreach ($b in $trocas.Keys) { $dimensao = $dimensao.Replace('"terralith:' + $b + '"', '"' + $trocas[$b] + '"') }
+foreach ($b in $trocas.Keys) {
+  $id = if ($b.Contains(':')) { $b } else { 'terralith:' + $b }
+  $dimensao = $dimensao.Replace('"' + $id + '"', '"' + $trocas[$b] + '"')
+}
+# ---------- clima realista na lista de biomas ----------
+# No jogo base a faixa mais quente e sempre deserto, e selva so nasce na faixa morna.
+# Aqui: quente + umido vira selva/floresta tropical (equador); morno + muito seco vira deserto
+# (desertos subtropicais). Os biomas secos da faixa quente continuam deserto/badlands.
+$quenteUmido = @{
+  'minecraft:desert' = 'minecraft:jungle'; 'terralith:desert_oasis' = 'terralith:tropical_jungle'
+  'terralith:lush_desert' = 'minecraft:bamboo_jungle'; 'minecraft:badlands' = 'minecraft:jungle'
+  'minecraft:wooded_badlands' = 'terralith:tropical_jungle'; 'terralith:bryce_canyon' = 'terralith:rocky_jungle'
+  'minecraft:eroded_badlands' = 'terralith:rocky_jungle'; 'terralith:granite_cliffs' = 'terralith:jungle_mountains'
+  'terralith:desert_canyon' = 'terralith:rocky_jungle'; 'terralith:painted_mountains' = 'terralith:jungle_mountains'
+}
+$quenteMeio = @{
+  'minecraft:desert' = 'minecraft:savanna'; 'terralith:desert_oasis' = 'minecraft:sparse_jungle'
+  'terralith:lush_desert' = 'minecraft:savanna'; 'minecraft:badlands' = 'minecraft:savanna'
+  'minecraft:wooded_badlands' = 'minecraft:sparse_jungle'; 'terralith:bryce_canyon' = 'terralith:savanna_slopes'
+  'minecraft:eroded_badlands' = 'terralith:fractured_savanna'; 'terralith:granite_cliffs' = 'terralith:savanna_slopes'
+}
+$mornoSeco = @{
+  'terralith:hot_shrubland' = 'minecraft:desert'; 'minecraft:savanna_plateau' = 'terralith:sandstone_valley'
+  'terralith:savanna_badlands' = 'terralith:desert_canyon'; 'minecraft:savanna' = 'minecraft:desert'
+}
+function FaixaParam([string]$params, [string]$nome) {
+  $m = [regex]::Match($params, '"' + $nome + '"\s*:\s*\[\s*([-\d.eE]+)\s*,\s*([-\d.eE]+)\s*\]')
+  if ($m.Success) { return @([double]::Parse($m.Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture), [double]::Parse($m.Groups[2].Value, [Globalization.CultureInfo]::InvariantCulture)) }
+  $m = [regex]::Match($params, '"' + $nome + '"\s*:\s*([-\d.eE]+)')
+  if ($m.Success) { $v = [double]::Parse($m.Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture); return @($v, $v) }
+  return $null
+}
+$contClima = @{ selva = 0; meio = 0; deserto = 0 }
+$dimensao = [regex]::Replace($dimensao, '"biome"\s*:\s*"([^"]+)"(\s*,\s*"parameters"\s*:\s*\{)([^{}]*)\}', {
+  param($m)
+  $bio = $m.Groups[1].Value; $par = $m.Groups[3].Value
+  $tp = FaixaParam $par 'temperature'; $hu = FaixaParam $par 'humidity'
+  $novo = $null
+  if ($tp -and $hu) {
+    if ($tp[0] -ge 0.55 -and $hu[0] -ge 0.3 -and $quenteUmido.ContainsKey($bio)) { $novo = $quenteUmido[$bio]; $contClima.selva++ }
+    elseif ($tp[0] -ge 0.55 -and $hu[0] -ge 0.1 -and $quenteMeio.ContainsKey($bio)) { $novo = $quenteMeio[$bio]; $contClima.meio++ }
+    elseif ($tp[0] -ge 0.2 -and $tp[1] -le 0.55 -and $mornoSeco.ContainsKey($bio) -and ($hu[1] -le -0.35 -or ($hu[1] -le -0.1 -and $bio -ne 'minecraft:savanna_plateau' -and $bio -ne 'minecraft:savanna'))) { $novo = $mornoSeco[$bio]; $contClima.deserto++ }
+  }
+  if ($novo) { '"biome": "' + $novo + '"' + $m.Groups[2].Value + $par + '}' } else { $m.Value }
+}, [System.Text.RegularExpressions.RegexOptions]::Singleline)
+Write-Host "Clima: $($contClima.selva) pontos viraram selva, $($contClima.meio) savana/selva rala, $($contClima.deserto) deserto subtropical"
 Gravar 'data\minecraft\dimension\overworld.json' $dimensao
 
 # ---------- plantacoes e frutas dos mods extras ----------
@@ -395,7 +634,8 @@ Gravar 'data\expandeddelight\forge\biome_modifier\salt_ore.json' '{ "type": "for
 $linhas = @()
 $linhas += "SORTEIO DE RIQUEZA  (semente do sorteio: $Semente)"
 $linhas += "Comuns: pobre=$DensidadePobre rica=$DensidadeRica, $GruposPorRecurso grupos | Raros: pobre=$DensidadePobreRaros rica=$DensidadeRaros, $GruposRaros grupos"
-$linhas += "Mapa: 3 ilhas em (X, Z): " + (($ilhas | ForEach-Object { "($($_.x), $($_.z))" }) -join '  ')
+$linhas += "Mapa: $NumContinentes continentes e $nIlhas ilhas (semente do mundo = $Semente)"
+$linhas += "  " + (($lobulos | ForEach-Object { "$($_.dono)($([int]$_.x),$([int]$_.z))" }) -join ' ')
 $linhas += ""
 $linhas += "RECURSO -> grupos de biomas ricos"
 foreach ($rec in $ricos.Keys) { $linhas += ("  {0,-10} {1}" -f $rec, ($ricos[$rec] -join ', ')) }

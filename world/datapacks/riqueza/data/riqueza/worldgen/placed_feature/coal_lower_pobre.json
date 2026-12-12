@@ -2,8 +2,12 @@
     "feature":  "minecraft:ore_coal_buried",
     "placement":  [
                       {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  8
+                      },
+                      {
                           "type":  "minecraft:count",
-                          "count":  2
+                          "count":  20
                       },
                       {
                           "type":  "minecraft:in_square"

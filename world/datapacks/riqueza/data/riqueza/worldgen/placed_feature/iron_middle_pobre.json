@@ -2,8 +2,12 @@
     "feature":  "minecraft:ore_iron",
     "placement":  [
                       {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  8
+                      },
+                      {
                           "type":  "minecraft:count",
-                          "count":  1
+                          "count":  10
                       },
                       {
                           "type":  "minecraft:in_square"

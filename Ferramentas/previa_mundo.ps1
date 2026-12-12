@@ -58,7 +58,7 @@ public static class TkRcon {
   }
   public static string Enviar(int porta, string senha, string comando) {
     using (var c = new System.Net.Sockets.TcpClient("127.0.0.1", porta)) {
-      c.ReceiveTimeout = 30000;
+      c.ReceiveTimeout = 180000;
       var s = c.GetStream(); string corpo;
       Pacote(s, 1, 3, senha); int id = Ler(s, out corpo);
       if (id == -1) throw new Exception("senha RCON recusada");
@@ -407,9 +407,12 @@ if ($SoDesenhar) {
 # ---------------- copia do servidor ----------------
 if ($Semente -lt 0) { $Semente = Get-Random -Minimum 1 -Maximum 2147483647 }
 Write-Host "Previa com semente $Semente em $copia"
+$copiaFull = [IO.Path]::GetFullPath($copia).TrimEnd('\')
+$srvFull = [IO.Path]::GetFullPath($srv).TrimEnd('\')
+if ($copiaFull -eq $srvFull -or $srvFull.StartsWith($copiaFull + '\') -or $copiaFull -notmatch 'previa') { throw "Pasta da previa recusada ($copia): precisa conter 'previa' e nao pode ser o servidor nem uma pasta acima dele" }
 if ([System.IO.Directory]::Exists($copia)) { [System.IO.Directory]::Delete($copia, $true) }
 New-Item -ItemType Directory -Force -Path $copia | Out-Null
-$null = & robocopy $srv $copia /E /NFL /NDL /NJH /NJS /NP /XD world mundos_antigos logs crash-reports previas .git /XF session.lock
+$null = & robocopy $srv $copia /E /NFL /NDL /NJH /NJS /NP /XD "$srv\world" "$srv\mundos_antigos" "$srv\logs" "$srv\crash-reports" "$srv\Ferramentas\previas" "$srv\.git" /XF session.lock
 if ($LASTEXITCODE -ge 8) { throw "Falha ao copiar o servidor (robocopy $LASTEXITCODE)" }
 [System.IO.File]::WriteAllText((Join-Path $copia 'semente.txt'), "$Semente", $utf8)
 
@@ -461,10 +464,15 @@ function Esperar([System.Diagnostics.Process]$p, [string]$padrao, [int]$segundos
     Start-Sleep -Seconds 5
   }
 }
-function Comando([System.Diagnostics.Process]$p, [string]$c) { [void][TkRcon]::Enviar(25598, $senhaRcon, $c) }
+function Comando([System.Diagnostics.Process]$p, [string]$c) {
+  # o servidor fica ocupado logo apos ligar (estruturas, scripts): tenta de novo se o RCON nao responder
+  for ($i = 1; $i -le 6; $i++) {
+    try { [void][TkRcon]::Enviar(25598, $senhaRcon, $c); return } catch { if ($i -eq 6) { throw }; Start-Sleep -Seconds 20 }
+  }
+}
 function Desligar([System.Diagnostics.Process]$p) {
-  Comando $p 'stop'
-  if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "O servidor de teste nao desligou" }
+  try { [void][TkRcon]::Enviar(25598, $senhaRcon, 'stop') } catch { }   # o servidor fecha a conexao RCON ao parar: o erro de leitura e normal
+  if (-not $p.WaitForExit(180000)) { & taskkill /PID $p.Id /T /F | Out-Null; throw "O servidor de teste nao desligou" }
   Start-Sleep -Seconds 3
   Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Where-Object { $_.CommandLine -match [regex]::Escape($copia) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 }
@@ -481,10 +489,13 @@ if (Test-Path -LiteralPath $prop) {
   $t = [System.IO.File]::ReadAllText($prop)
   $t = $t -replace 'configBandSize=\d+', "configBandSize=$FaixaClima"
   $t = $t -replace 'configNoiseFactor=[\d.]+', "configNoiseFactor=$OndulacaoClima"
-  if ($t -match 'configPosShift=') { $t = $t -replace 'configPosShift=[\d.]+', "configPosShift=$PosicaoClima" } else { $t += "
+  if ($t -match 'configPosShift=') { $t = $t -replace 'configPosShift=-?[\d.]+', "configPosShift=$PosicaoClima" } else { $t += "
 configPosShift=$PosicaoClima" }
   [System.IO.File]::WriteAllText($prop, $t, $utf8)
 }
+$global:LASTEXITCODE = 0
+& (Join-Path $copia 'Ferramentas\ordem_pacotes.ps1') -Mundo $world   # nosso datapack por ultimo (o Tectonic o sobrescrevia)
+if ($LASTEXITCODE -ne 0) { throw 'ordem_pacotes falhou: o datapack riqueza nao esta ativo' }
 foreach ($pasta in 'region', 'entities', 'poi') { $q = Join-Path $world $pasta; if (Test-Path -LiteralPath $q) { Remove-Item -LiteralPath $q -Recurse -Force } }
 
 Write-Host "2/3 ligando de novo e gerando o mapa com o Chunky (raio $Raio)..."

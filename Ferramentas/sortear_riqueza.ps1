@@ -30,25 +30,26 @@ param(
   [int]$MargemMar = 60,               # mar minimo entre a terra e a borda do mapa
   [int]$CanalMin = 40,                # mar minimo entre os continentes
   [int]$MarIlhas = 40,                # mar minimo entre uma ilha e qualquer outra terra
-  [int]$NumContinentes = 3,           # 1 a 3
+  [int]$NumContinentes = 4,           # 1 a 4
   [double]$EscCont = 1.8,             # tamanho inicial dos continentes (encolhe se nao couber)
-  [double]$TerraMinCont = 0.20,       # fracao minima de terra so com os continentes
-  [double]$ChanceCordilheira = 0.5,   # chance de cada continente ter uma cordilheira (0 a 1)
+  [double]$TerraMinCont = 0.22,       # fracao minima de terra so com os continentes
+  [double]$ChanceCordilheira = 0.2,   # chance de cada continente ter uma cordilheira (0 a 1)
+  [double]$FatorCulturas = 6.0,       # multiplica a frequencia das culturas silvestres do Farmer's Delight (1 = jogo base)
   [double]$Rugosidade3D = 0.4,        # 1 = ruido 3D do jogo (morros de +-10 blocos); menor = terreno mais liso
-  [double]$AlvoTerra = 0.32,          # alvo de terra total estimada (o minimo exigido e 30%)
+  [double]$AlvoTerra = 0.42,          # alvo de terra total estimada (o minimo exigido e 30%)
   [switch]$Forcar                    # permite rodar mesmo com mundo ja gerado (nao afeta chunks existentes)
 )
 
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
-$VersaoSorteio = '2026-12-11k'   # muda sempre que a sequencia de sorteios muda (a mesma semente so repete o mapa na mesma versao)
+$VersaoSorteio = '2026-12-12c'   # muda sempre que a sequencia de sorteios muda (a mesma semente so repete o mapa na mesma versao)
 
 # tamanho do mapa: um unico lugar (mapa.json), usado tambem por novo_mundo.ps1 e previa_mundo.ps1.
 # limite_mapa.js e borda_auto.js (KubeJS) nao leem o arquivo: ajuste-os a mao se mudar o mapa.
 $cfgMapa = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'mapa.json') -Raw | ConvertFrom-Json
 if ($MapaX -le 0) { $MapaX = [int]$cfgMapa.MapaX }
 if ($MapaZ -le 0) { $MapaZ = [int]$cfgMapa.MapaZ }
-if ($NumContinentes -lt 1 -or $NumContinentes -gt 3) { throw "NumContinentes deve ser 1, 2 ou 3." }
+if ($NumContinentes -lt 1 -or $NumContinentes -gt 4) { throw "NumContinentes deve ser 1, 2, 3 ou 4." }
 if ($DensidadePobre -lt 0 -or $DensidadeRica -lt 0 -or $DensidadeRaros -lt 0 -or $DensidadePobreRaros -lt 0) { throw "As densidades nao podem ser negativas." }
 if ($AlvoTerra -lt 0.30 -or $AlvoTerra -gt 0.6) { throw "AlvoTerra deve ficar entre 0.30 e 0.60." }
 
@@ -140,7 +141,9 @@ $ordemGeral = @('carvao','ferro','cobre','ouro','diamante','redstone','lapis','e
 $ordemGeral += @(($minerios.Keys + $raros.Keys) | Where-Object { $ordemGeral -notcontains $_ } | Sort-Object)
 foreach ($m in $ordemGeral) {
   $k = if ($raros.Contains($m) -or @('quartzo','pedra_luminosa','blackstone','shroomlight') -contains $m) { $GruposRaros } else { $GruposPorRecurso }
-  $ricos[$m] = Escolher $m $todos $k $cargaGeral
+  # os 4 raros do overworld so saem de grupos largos (nada de mar/praia/rio/neve: diamante so no mar nao serve)
+  $pool = if ($raros.Contains($m)) { @($todos | Where-Object { @('mar','praia','rio','neve') -notcontains $_ }) } else { $todos }
+  $ricos[$m] = Escolher $m $pool $k $cargaGeral
 }
 # culturas: contador proprio, compartilhado entre elas, para nenhum grupo acumular todas
 $cargaCulturas = @{}; foreach ($g in $todos) { $cargaCulturas[$g] = 0 }
@@ -291,10 +294,34 @@ EscreverBlocoNether 'shroomlight' 'minecraft:shroomlight' 4 2 -56 16
 Gravar 'data\salt\tags\worldgen\biome\has_rock_salt_deposits.json' "{`n  `"replace`": true,`n  `"values`": [ `"#riqueza:rico/sal`" ]`n}`n"
 
 # culturas do Farmer's Delight: sobrescreve o modificador de cada cultura
+# FatorCulturas: o jogo base poe uma mancha a cada 20-120 chunks (so nos grupos ricos): na previa quase nao apareceu.
+# A feature original e lida do jar, o rarity_filter e dividido pelo fator e a copia vai para riqueza:cultura_*.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$jarFD = Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter '*.jar' | Where-Object { $_.Name -match '^farmers[_-]?delight[-_]' } | Select-Object -First 1
+$zipFD = $null
+if ($jarFD -and $FatorCulturas -gt 1.0) { $zipFD = [System.IO.Compression.ZipFile]::OpenRead($jarFD.FullName) }
+function ClonarCultura($zip, [string]$feat, [double]$fator) {
+  $e = $zip.GetEntry("data/farmersdelight/worldgen/placed_feature/$feat.json")
+  if (-not $e) { return $null }
+  $l = New-Object System.IO.StreamReader($e.Open()); $j = $l.ReadToEnd() | ConvertFrom-Json; $l.Close()
+  $achou = $false
+  foreach ($p in $j.placement) {
+    if ($p.type -eq 'minecraft:rarity_filter') { $p.chance = [int][Math]::Max(1, [Math]::Round($p.chance / $fator, [MidpointRounding]::AwayFromZero)); $achou = $true }
+  }
+  if (-not $achou) { return $null }
+  return ($j | ConvertTo-Json -Depth 20)
+}
 foreach ($c in $culturas.Keys) {
   $d = $culturas[$c]
-  Gravar ("data\farmersdelight\forge\biome_modifier\" + $d.arq + '.json') ("{`n  `"type`": `"farmersdelight:add_features_by_filter`",`n  `"allowed_biomes`": `"#riqueza:rico/$c`",`n  `"features`": `"farmersdelight:" + $d.feat + "`",`n  `"step`": `"vegetal_decoration`"`n}`n")
+  $featId = 'farmersdelight:' + $d.feat
+  if ($zipFD) {
+    $js = ClonarCultura $zipFD $d.feat $FatorCulturas
+    if ($js) { Gravar ("data\riqueza\worldgen\placed_feature\cultura_" + $d.feat + ".json") $js; $featId = 'riqueza:cultura_' + $d.feat }
+    else { Write-Warning "Nao consegui ampliar $($d.feat): fica com a frequencia original." }
+  }
+  Gravar ("data\farmersdelight\forge\biome_modifier\" + $d.arq + '.json') ("{`n  `"type`": `"farmersdelight:add_features_by_filter`",`n  `"allowed_biomes`": `"#riqueza:rico/$c`",`n  `"features`": `"$featId`",`n  `"step`": `"vegetal_decoration`"`n}`n")
 }
+if ($zipFD) { $zipFD.Dispose() }
 
 # ---------- mapa: 3 continentes + ilhas (mod More Density Functions) ----------
 # Substitui o "continents" do jogo/Continents: so existe terra nos lobulos sorteados abaixo.
@@ -411,10 +438,12 @@ function CabeNoMapa($lb) {
 # em cadeia); e as vezes uma "mordida" de mar abre um golfo ou mar interno.
 # O mapa precisa ter no minimo 30% de terra (estimada pela grade): os continentes entram com no minimo
 # TerraMinCont e as ilhas completam ate AlvoTerra. Se nao chegar a 30%, o sorteio e refeito.
+$ajusteN = if ($NumContinentes -ge 4) { 0.84 } else { 1.0 }   # 4 continentes: cada um um pouco menor para todos caberem
 $Esc = $MapaZ / 1100.0          # posicoes e distancias em relacao ao mapa de referencia (1100 de meio-mapa norte-sul)
-$LimiarCosta = 1.02             # distancia do lobulo que conta como terra (calibrado com a previa real)
+$KCosta = 1.08                 # o litoral do Tectonic fica ~8% mais longe do centro do lobulo (previa 1362909582: terra real 35% abaixo da estimada)
+$LimiarCosta = 1.10             # distancia do lobulo que conta como terra (calibrado com a previa real)
 $AlcancePolar = 800 * $Esc      # pelo menos um continente chega perto dos polos (faixa de neve)
-$donosCont = @('A', 'B', 'C')
+$donosCont = @('A', 'B', 'C', 'D')
 # Os continentes sao colocados UM DE CADA VEZ (o grande primeiro), cada um fugindo dos ja colocados
 # (mar minimo CanalMin). Se o conjunto nao chega na terra minima ou no alcance polar, recomeca.
 function NovoContinente($dono, [double]$tamC) {
@@ -453,7 +482,7 @@ for ($tentMapa = 1; $tentMapa -le 4 -and -not $mapaOk; $tentMapa++) {
       $fator = if ($k -eq $grande) { 1.1 + 0.165 * $rngMapa.NextDouble() } else { 0.79 + 0.18 * $rngMapa.NextDouble() }
       $colocou = $false
       for ($q = 0; $q -lt 80 -and -not $colocou; $q++) {
-        $cand = NovoContinente $dono ($escalaTent * $EscCont * $fator)
+        $cand = NovoContinente $dono ($escalaTent * $EscCont * $fator * $ajusteN)
         if (@($cand.lobulos | Where-Object { -not (CabeNoMapa $_) }).Count -gt 0) { continue }
         $cel = CelulasG $cand.lobulos ($k + 1)
         if (EncostaG $cel $celAcum $CanalMin) { continue }
@@ -512,7 +541,7 @@ for ($tentMapa = 1; $tentMapa -le 4 -and -not $mapaOk; $tentMapa++) {
   if ($terraAtual -lt 0.30) { Write-Host "  terra abaixo de 30%; refazendo"; continue }
   $mapaOk = $true
 }
-if (-not $mapaOk) { throw "Nao consegui sortear um mapa valido (3 continentes, 7+ ilhas, 2 polares, 30% de terra) em 4 tentativas; rode de novo (outra semente) ou diminua CanalMin, MargemMar, MarIlhas ou TerraMinCont." }
+if (-not $mapaOk) { throw "Nao consegui sortear um mapa valido (continentes, 7+ ilhas, 2 polares, 30% de terra) em 4 tentativas; rode de novo (outra semente) ou diminua CanalMin, MargemMar, MarIlhas ou TerraMinCont." }
 Write-Host ("Terra estimada: {0}% (minimo 30%), {1} ilhas ({2} polares)" -f ([Math]::Round(100 * $terraAtual, 1)), $nIlhas, $nPolares)
 $FormaGrande = 0.35   # baias, cabos e peninsulas
 $RecorteFino = 0.15   # detalhe do litoral
@@ -550,7 +579,8 @@ $borda = Op 'add' (Op 'add' (Gradiente 'x' ($MapaX - 140) ($MapaX - 20) 0 2) (Gr
                   (Op 'add' (Gradiente 'z' ($MapaZ - 140) ($MapaZ - 20) 0 2) (Gradiente 'z' (-$MapaZ + 140) (-$MapaZ + 20) 0 2))
 Gravar 'data\riqueza\worldgen\noise\forma.json' '{"firstOctave":-8,"amplitudes":[1.0,0.8]}'
 Gravar 'data\riqueza\worldgen\noise\litoral.json' '{"firstOctave":-6,"amplitudes":[1.0,0.8,0.5]}'
-Gravar 'data\riqueza\worldgen\density_function\ilhas_distancia.json' (Op 'add' (Op 'add' $dist $borda) (Op 'add' (Ruido 'forma' $FormaGrande) (Ruido 'litoral' $RecorteFino)))
+# flat_cache: o Tectonic chama isto em varios splines 3D; sem cache cada chamada refazia os ~30 lobulos (geracao 15x mais lenta)
+Gravar 'data\riqueza\worldgen\density_function\ilhas_distancia.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' (Op 'add' $dist $borda) (Op 'add' (Ruido 'forma' $FormaGrande) (Ruido 'litoral' $RecorteFino))) + '}')
 # distancia (0 = centro de um lobulo, 1 = litoral) -> continentalidade do jogo.
 # O interior fica em "meio do continente" (0.25) e nao no "interior profundo", onde nascem os picos.
 # O relevo do Terralith (offset/factor/jaggedness) foi medido numericamente: a altura da terra depende quase so da
@@ -575,7 +605,7 @@ foreach ($dn in $donosCont) {
   $d = DistElipse $faixa
   $cord = if ($cord) { Op 'min' $cord $d } else { $d }
 }
-# Picos (raros): em cerca de metade dos continentes, um macico de uns 450 blocos num ponto da
+# Picos (raros): em cerca de metade dos continentes, um macico ALONGADO (espinha de ~1000 x 340 blocos, antes cupula redonda) num ponto da
 # cordilheira sobe mais (interior bem profundo + erosao minima) -> picos nevados/de pedra.
 $macico = $null; $nMacicos = 0
 $rngPico = New-Object System.Random (HashTexto "$Semente|picos")
@@ -584,10 +614,20 @@ foreach ($dn in $donosCont) {
   if (-not $pr -or $rngPico.NextDouble() -ge 0.5) { continue }
   $tt = ($rngPico.NextDouble() - 0.5) * $pr.comprido * 0.8
   $ra = $pr.angulo * [Math]::PI / 180
-  $m = Lobulo ($pr.x + $tt * [Math]::Cos($ra)) ($pr.z + $tt * [Math]::Sin($ra)) (200 * $Esc) (165 * $Esc) $pr.angulo "pico$dn"
+  $m = Lobulo ($pr.x + $tt * [Math]::Cos($ra)) ($pr.z + $tt * [Math]::Sin($ra)) (380 * $Esc) (120 * $Esc) $pr.angulo "pico$dn"
   $d = DistElipse $m
   $macico = if ($macico) { Op 'min' $macico $d } else { $d }
   $nMacicos++
+}
+# Com a cordilheira rara (20%), um mundo sem cordilheira e sem macico nao teria montanha nenhuma:
+# garante um macico no primeiro continente nesse caso.
+if ($nMacicos -eq 0 -and $nCord -eq 0) {
+  $dnF = $donosCont | Select-Object -First 1
+  $prF = $lobulos | Where-Object { $_.dono -eq $dnF } | Select-Object -First 1
+  if ($prF) {
+    $mF = Lobulo $prF.x $prF.z (380 * $Esc) (120 * $Esc) $prF.angulo "pico$dnF"
+    $macico = DistElipse $mF; $nMacicos++
+  }
 }
 if (-not $macico) { $macico = Num 9 }   # nenhum pico neste sorteio
 Gravar 'data\riqueza\worldgen\density_function\macico.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $macico (Ruido 'litoral' 0.2)) + '}')
@@ -616,11 +656,20 @@ if ($usaTectonic) {
   #   erosao |e| ~0 = cume (150-190), 0.15 = 70-140, 0.3 = 77-114, >= 0.45 = planicie/colinas de "regiao" (Y ~65).
   #   raw -0.17 e abaixo = agua; raw -0.15 = linha da costa (Y ~64); raw 0.05 = interior (biomas de interior).
   # Litoral: raw desce devagar ate a agua (faixa de praia -0.13 a -0.19).
-  $rawBase = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.05), @(0.5,0.05), @(0.7,0.01), @(0.82,-0.06), @(0.92,-0.13), @(0.98,-0.16), @(1.03,-0.19), @(1.1,-0.24), @(1.2,-0.33), @(1.35,-0.42), @(1.6,-0.47))
+  $rawPts = @(@(0.0,0.05), @(0.5,0.05), @(0.7,0.01), @(0.82,-0.06), @(0.92,-0.13), @(0.98,-0.16), @(1.03,-0.19), @(1.1,-0.24), @(1.2,-0.33), @(1.35,-0.42), @(1.6,-0.47))
+  $rawPts = $rawPts | ForEach-Object { ,@(($_[0] * $KCosta), $_[1]) }
+  $rawBase = Spline 'riqueza:ilhas_distancia' $rawPts
   # Cordilheira e macicos (continentalidade do jogo > 0.25) ficam um pouco mais "interior" que a planicie.
   $rawCord = Spline 'minecraft:overworld/continents' @(@(-1.0,-0.5), @(0.2,-0.5), @(0.25,0.05), @(0.5,0.07), @(0.75,0.09))
   Gravar 'data\tectonic\worldgen\density_function\noise\raw_continents.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:clamp","input":' + (Op 'max' $rawBase $rawCord) + ',"min":-0.48,"max":0.7}}')
-  # Erosao: o ruido do Tectonic cai na faixa de montanha (|e| < 0.3) em quase metade do terreno. Aqui:
+  # Liquenes e lanternas dos rios subterraneos (Tectonic): cada tentativa amostra uma funcao de densidade que le o nosso
+  # mapa sem cache (30 lobulos por amostra, 32 amostras por chunk) e deixava a geracao ~15x mais lenta. So enfeite: desligados.
+  foreach ($enfeite in @(@('river_lichen', 'minecraft:glow_lichen'), @('river_lanterns', 'minecraft:glow_lichen'))) {
+    Gravar ('data\tectonic\worldgen\placed_feature\' + $enfeite[0] + '.json') ('{"feature":"' + $enfeite[1] + '","placement":[{"type":"minecraft:count","count":0}]}')
+  }  # Picos frios: no equador o topo das cordilheiras saia coberto de selva (rocky_jungle ate Y262). A temperatura
+  # cai com a altitude (0 em Y110, -2.0 em Y200): acima de ~Y160 vira clima de pico nevado (frozen/jagged peaks).
+  # A parte de ruido continua sendo a do Tectonic (e do Temperature Bands); so soma o gradiente de altura.
+  Gravar 'data\minecraft\worldgen\density_function\overworld\temperature.json' '{"type":"minecraft:add","argument1":"tectonic:__constants/noise/temperature","argument2":{"type":"minecraft:y_clamped_gradient","from_y":110,"to_y":200,"from_value":0.0,"to_value":-2.0}}'  # Erosao: o ruido do Tectonic cai na faixa de montanha (|e| < 0.3) em quase metade do terreno. Aqui:
   #  - fora da cordilheira |e| nunca fica abaixo de 0.25 (colinas suaves, sem cume);
   #  - na cordilheira/macicos a erosao vai a ~0.08 no eixo (cadeia de cumes) e sobe nas bordas;
   #  - perto da costa ela sobe para 0.6 (plano, praia). O ruido original continua variando o resto.
@@ -628,7 +677,9 @@ if ($usaTectonic) {
   $baseEro = Op 'max' ('{"type":"minecraft:abs","argument":' + $ruidoEro + '}') (Num 0.25)
   $cordEro = Spline 'riqueza:cordilheira' @(@(0.0,0.08), @(0.45,0.12), @(0.9,0.26), @(1.3,0.4), @(1.8,0.6), @(2.6,1.0), @(3.0,1.0))
   $macEro  = Spline 'riqueza:macico' @(@(0.0,0.05), @(0.6,0.12), @(1.3,0.35), @(2.0,0.7), @(2.6,1.0), @(3.0,1.0))
-  $costaEro = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.0), @(0.6,0.0), @(0.8,0.6), @(1.3,0.6), @(1.5,0.0))
+  $costaPts = @(@(0.0,0.0), @(0.6,0.0), @(0.8,0.6), @(1.3,0.6), @(1.5,0.0))
+  $costaPts = $costaPts | ForEach-Object { ,@(($_[0] * $KCosta), $_[1]) }
+  $costaEro = Spline 'riqueza:ilhas_distancia' $costaPts
   Gravar 'data\tectonic\worldgen\density_function\noise\continent\erosion_raw.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'max' (Op 'min' (Op 'min' $baseEro $cordEro) $macEro) $costaEro) + '}')  # Escala do ruido de erosao/cristas: o padrao do Tectonic (0.25) faz feicoes de uns 4000 blocos, maiores que o
   # nosso mapa inteiro (3400): o mundo saiu um plano uniforme ao nivel do mar. Maior = feicoes menores.
   $cfgTect = Join-Path $srv 'config\tectonic.json'
@@ -655,7 +706,7 @@ $UmidadeRuido = 0.35
 Gravar 'data\riqueza\worldgen\density_function\latitude.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:abs","argument":' + (Op 'mul' (Gradiente 'z' -4000 4000 -4000 4000) (Num (1.0 / $MapaZ))) + '}}')
 Gravar 'data\riqueza\worldgen\density_function\continente_distancia.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $distCont (Ruido 'forma' $FormaGrande)) + '}')
 #                 equador      tropical      subtropico seco             latitude media              frio          polo
-$porLatitude = @(@(0.0,0.55), @(0.09,0.45), @(0.14,0.0), @(0.18,-0.5), @(0.26,-0.6), @(0.31,-0.15), @(0.37,0.2), @(0.47,0.25), @(0.56,0.1), @(0.7,-0.2), @(1.0,-0.2))
+$porLatitude = @(@(0.0,0.85), @(0.08,0.75), @(0.13,0.35), @(0.17,-0.2), @(0.22,-0.5), @(0.27,-0.4), @(0.31,0.0), @(0.37,0.25), @(0.47,0.25), @(0.56,0.1), @(0.7,-0.2), @(1.0,-0.2))
 #                 interior      ->                         litoral      mar/ilhas
 $porInterior = @(@(0.0,-0.25), @(0.4,-0.15), @(0.7,-0.03), @(0.9,0.08), @(1.1,0.1), @(3.0,0.1))
 $umidade = Op 'add' (Op 'mul' (Num $UmidadeRuido) '{"type":"minecraft:shifted_noise","noise":"minecraft:vegetation","shift_x":"minecraft:shift_x","shift_y":0.0,"shift_z":"minecraft:shift_z","xz_scale":0.5,"y_scale":0.0}') `

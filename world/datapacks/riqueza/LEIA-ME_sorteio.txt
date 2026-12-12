@@ -1,69 +1,72 @@
-SORTEIO DE RIQUEZA  (semente do sorteio: 332782011)
+SORTEIO DE RIQUEZA  (semente do sorteio: 1607943955)
 Comuns: pobre=0.125 rica=1, 3 grupos | Raros: pobre=0 rica=1, 2 grupos
-Mapa: 3 ilhas em (X, Z): (-199, -49)  (-140, 675)  (210, -700)
+Cordilheiras: 1 (de 3 continentes), macicos de pico: 0
+Relevo: Tectonic
+Mapa: 3 continentes e 9 ilhas (2 polares), terra estimada 33.5%, mapa 1700x1550 (semente do mundo = 1607943955, versao do sorteador 2026-12-11j)
+  C(-363,322) C(-848,342) C(-252,751) C(-61,672) C(-647,576) A(861,390) A(1216,351) A(1170,69) A(969,100) A(1116,626) A(986,82) A(1030,198) B(-210,-768) B(-625,-1255) B(-615,-960) B(-810,-932) B(-697,-1157) B(-694,-1015) B(-986,-806) I1(844,-1169) I2(-122,1201) I3(1332,-398) I4(-1309,1300) I5(158,-1336) I6(1255,-1073) I7(435,1100) I8(826,1324) I9(1268,1228)
 
 RECURSO -> grupos de biomas ricos
-  carvao     praia, planicie, badlands
-  ferro      deserto, floresta, colinas
-  cobre      taiga, rio, pantano
-  ouro       neve, selva, savana
-  diamante   montanha, mar
-  redstone   montanha, deserto
-  lapis      colinas, floresta
-  esmeralda  taiga, rio
-  sal        praia, mar, pantano
-  quartzo    selva, neve
-  pedra_luminosa planicie, savana
-  blackstone badlands, planicie
-  shroomlight deserto, badlands
-  repolho    colinas, floresta, rio
-  cebola     badlands, montanha, planicie
-  cenoura    savana, taiga, planicie
+  carvao     badlands, montanha, rio
+  ferro      selva, colinas, neve
+  cobre      praia, pantano, taiga
+  ouro       floresta, planicie, savana
+  diamante   deserto, mar
+  redstone   colinas, rio
+  lapis      montanha, taiga
+  esmeralda  selva, floresta
+  sal        praia, pantano, badlands
+  quartzo    planicie, deserto
+  pedra_luminosa savana, mar
+  blackstone neve, badlands
+  shroomlight neve, selva
+  repolho    planicie, colinas, taiga
+  cebola     montanha, badlands, floresta
+  cenoura    savana, planicie, colinas
   batata     neve, taiga, montanha
-  tomate     deserto, selva, praia
+  tomate     praia, deserto, selva
   beterraba  pantano, rio, praia
-  arroz      pantano, selva, floresta
-  apple      colinas, planicie, taiga
-  bayberry   savana, floresta, praia
-  blueberry  neve, montanha, pantano
-  cranberry  neve, colinas, montanha
-  durian     selva, savana, floresta
-  fig        deserto, badlands, planicie
-  hamimelon  deserto, badlands, praia
-  hawberry   rio, taiga, colinas
-  kiwi       rio, taiga, floresta
-  lemon      savana, badlands, deserto
-  lychee     selva, pantano, praia
-  mango      savana, selva, pantano
-  mangosteen savana, praia, selva
-  orange     pantano, floresta, savana
-  peach      rio, planicie, colinas
-  pear       taiga, rio, colinas
-  persimmon  planicie, floresta, taiga
-  pineapple  pantano, selva, praia
-  salmonberries neve, montanha, colinas
-  mini_melon rio, planicie, taiga
-  cantaloupe deserto, badlands, praia
-  cinnamon_tree pantano, floresta, savana
-  wild_asparagus rio, colinas, planicie
-  wild_chili_pepper deserto, badlands, savana
-  wild_peanuts deserto, badlands, planicie
-  wild_sweet_potato selva, floresta, pantano
-  wild_corn  badlands, deserto, praia
+  arroz      selva, pantano, rio
+  apple      floresta, colinas, rio
+  bayberry   savana, floresta, pantano
+  blueberry  neve, taiga, montanha
+  cranberry  neve, taiga, pantano
+  durian     praia, savana, selva
+  fig        badlands, deserto, planicie
+  hamimelon  badlands, deserto, planicie
+  hawberry   floresta, rio, colinas
+  kiwi       taiga, colinas, floresta
+  lemon      praia, badlands, savana
+  lychee     selva, savana, pantano
+  mango      praia, selva, pantano
+  mangosteen floresta, selva, savana
+  orange     praia, pantano, selva
+  peach      rio, planicie, taiga
+  pear       rio, planicie, colinas
+  persimmon  rio, planicie, floresta
+  pineapple  praia, savana, selva
+  salmonberries montanha, neve, colinas
+  mini_melon taiga, rio, planicie
+  cantaloupe deserto, badlands, savana
+  cinnamon_tree praia, floresta, pantano
+  wild_asparagus taiga, colinas, planicie
+  wild_chili_pepper deserto, badlands, praia
+  wild_peanuts deserto, badlands, savana
+  wild_sweet_potato selva, pantano, floresta
+  wild_corn  deserto, badlands, praia
   wild_flax  rio, taiga, colinas
 
 GRUPO (overworld) -> recursos que concentra
-  floresta   ferro, lapis, repolho, arroz, bayberry, durian, kiwi, orange, persimmon, cinnamon_tree, wild_sweet_potato
-  taiga      cobre, esmeralda, cenoura, batata, apple, hawberry, kiwi, pear, persimmon, mini_melon, wild_flax
-  selva      ouro, quartzo, tomate, arroz, durian, lychee, mango, mangosteen, pineapple, wild_sweet_potato
-  savana     ouro, pedra_luminosa, cenoura, bayberry, durian, lemon, mango, mangosteen, orange, cinnamon_tree, wild_chili_pepper
-  badlands   carvao, blackstone, shroomlight, cebola, fig, hamimelon, lemon, cantaloupe, wild_chili_pepper, wild_peanuts, wild_corn
-  montanha   diamante, redstone, cebola, batata, blueberry, cranberry, salmonberries
-  colinas    ferro, lapis, repolho, apple, cranberry, hawberry, peach, pear, salmonberries, wild_asparagus, wild_flax
-  praia      carvao, sal, tomate, beterraba, bayberry, hamimelon, lychee, mangosteen, pineapple, cantaloupe, wild_corn
-  rio        cobre, esmeralda, repolho, beterraba, hawberry, kiwi, peach, pear, mini_melon, wild_asparagus, wild_flax
-  mar        diamante, sal
-  deserto    ferro, redstone, shroomlight, tomate, fig, hamimelon, lemon, cantaloupe, wild_chili_pepper, wild_peanuts, wild_corn
-  planicie   carvao, pedra_luminosa, blackstone, cebola, cenoura, apple, fig, peach, persimmon, mini_melon, wild_asparagus, wild_peanuts
-  pantano    cobre, sal, beterraba, arroz, blueberry, lychee, mango, orange, pineapple, cinnamon_tree, wild_sweet_potato
-  neve       ouro, quartzo, batata, blueberry, cranberry, salmonberries
+  floresta   ouro, esmeralda, cebola, apple, bayberry, hawberry, kiwi, mangosteen, persimmon, cinnamon_tree, wild_sweet_potato
+  taiga      cobre, lapis, repolho, batata, blueberry, cranberry, kiwi, peach, mini_melon, wild_asparagus, wild_flax
+  selva      ferro, esmeralda, shroomlight, tomate, arroz, durian, lychee, mango, mangosteen, orange, pineapple, wild_sweet_potato
+  savana     ouro, pedra_luminosa, cenoura, bayberry, durian, lemon, lychee, mangosteen, pineapple, cantaloupe, wild_peanuts
+  badlands   carvao, sal, blackstone, cebola, fig, hamimelon, lemon, cantaloupe, wild_chili_pepper, wild_peanuts, wild_corn
+  montanha   carvao, lapis, cebola, batata, blueberry, salmonberries
+  colinas    ferro, redstone, repolho, cenoura, apple, hawberry, kiwi, pear, salmonberries, wild_asparagus, wild_flax
+  praia      cobre, sal, tomate, beterraba, durian, lemon, mango, orange, pineapple, cinnamon_tree, wild_chili_pepper, wild_corn
+  rio        carvao, redstone, beterraba, arroz, apple, hawberry, peach, pear, persimmon, mini_melon, wild_flax
+  mar        diamante, pedra_luminosa
+  deserto    diamante, quartzo, tomate, fig, hamimelon, cantaloupe, wild_chili_pepper, wild_peanuts, wild_corn
+  planicie   ouro, quartzo, repolho, cenoura, fig, hamimelon, peach, pear, persimmon, mini_melon, wild_asparagus
+  pantano    cobre, sal, beterraba, arroz, bayberry, cranberry, lychee, mango, orange, cinnamon_tree, wild_sweet_potato
+  neve       ferro, blackstone, shroomlight, batata, blueberry, cranberry, salmonberries

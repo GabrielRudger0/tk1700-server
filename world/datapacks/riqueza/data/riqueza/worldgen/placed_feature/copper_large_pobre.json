@@ -2,8 +2,12 @@
     "feature":  "minecraft:ore_copper_large",
     "placement":  [
                       {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  8
+                      },
+                      {
                           "type":  "minecraft:count",
-                          "count":  2
+                          "count":  16
                       },
                       {
                           "type":  "minecraft:in_square"

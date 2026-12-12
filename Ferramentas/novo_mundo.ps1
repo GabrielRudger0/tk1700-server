@@ -33,6 +33,10 @@ if (Test-Path -LiteralPath $marca) {
   if ($texto -match 'configPosShift=') { $texto = $texto -replace 'configPosShift=-?[\d.]+', "configPosShift=$PosicaoClima" } else { $texto += "
 configPosShift=$PosicaoClima" }
   [System.IO.File]::WriteAllText($prop, $texto, (New-Object System.Text.UTF8Encoding $false))
+  # o Tectonic liga os pacotes dele depois do nosso datapack e sobrescreve o mapa/umidade: poe o nosso por ultimo
+  $global:LASTEXITCODE = 0
+  & (Join-Path $PSScriptRoot 'ordem_pacotes.ps1') -Mundo $world
+  if ($LASTEXITCODE -ne 0) { throw 'ordem_pacotes falhou: o datapack riqueza nao esta ativo no mundo novo' }
   $terreno = Join-Path $guarda ('terreno_sem_clima_' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
   New-Item -ItemType Directory -Force -Path $terreno | Out-Null
   foreach ($pasta in 'region', 'entities', 'poi') {

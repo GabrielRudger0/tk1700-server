@@ -1,0 +1,72 @@
+SORTEIO DE RIQUEZA  (semente do sorteio: 1362909582)
+Comuns: pobre=0.125 rica=1, 3 grupos | Raros: pobre=0 rica=1, 2 grupos
+Cordilheiras: 0 (de 4 continentes), macicos de pico: 2
+Relevo: Tectonic
+Mapa: 4 continentes e 8 ilhas (2 polares), terra estimada 31.5%, mapa 1700x1550 (semente do mundo = 1362909582, versao do sorteador 2026-12-12b)
+  A(-163,175) A(-28,-347) A(4,-388) A(92,-134) A(-322,-249) A(-30,-267) A(251,-429) B(1122,457) B(1082,795) B(805,1003) B(934,957) B(1278,479) B(934,886) C(-955,951) C(-728,786) C(-618,954) C(-711,1117) C(-672,1014) D(770,-1116) D(737,-747) D(978,-725) D(1109,-634) D(459,-1043) D(1200,-640) D(1094,-700) I1(-196,-1136) I2(154,1129) I3(1521,-1075) I4(690,1327) I5(-1435,158) I6(-957,85) I7(-1287,-153) I8(-244,1102)
+
+RECURSO -> grupos de biomas ricos
+  carvao     savana, praia, floresta
+  ferro      neve, rio, planicie
+  cobre      deserto, mar, badlands
+  ouro       montanha, selva, pantano
+  diamante   colinas, taiga
+  redstone   colinas, rio
+  lapis      praia, deserto
+  esmeralda  planicie, selva
+  sal        savana, mar, pantano
+  quartzo    montanha, badlands
+  pedra_luminosa floresta, neve
+  blackstone taiga, neve
+  shroomlight colinas, pantano
+  repolho    colinas, rio, planicie
+  cebola     floresta, savana, montanha
+  cenoura    taiga, colinas, savana
+  batata     neve, montanha, taiga
+  tomate     selva, deserto, badlands
+  beterraba  pantano, praia, rio
+  arroz      praia, pantano, selva
+  apple      planicie, floresta, taiga
+  bayberry   pantano, selva, praia
+  blueberry  neve, montanha, colinas
+  cranberry  neve, taiga, pantano
+  durian     savana, floresta, selva
+  fig        badlands, deserto, planicie
+  hamimelon  deserto, badlands, planicie
+  hawberry   rio, colinas, floresta
+  kiwi       rio, colinas, floresta
+  lemon      deserto, badlands, praia
+  lychee     savana, pantano, selva
+  mango      praia, savana, floresta
+  mangosteen praia, pantano, savana
+  orange     selva, praia, floresta
+  peach      planicie, rio, taiga
+  pear       planicie, rio, taiga
+  persimmon  colinas, rio, planicie
+  pineapple  pantano, selva, savana
+  salmonberries neve, montanha, taiga
+  mini_melon colinas, floresta, planicie
+  cantaloupe deserto, badlands, savana
+  cinnamon_tree pantano, praia, selva
+  wild_asparagus colinas, rio, taiga
+  wild_chili_pepper badlands, deserto, praia
+  wild_peanuts deserto, badlands, savana
+  wild_sweet_potato pantano, floresta, selva
+  wild_corn  deserto, badlands, planicie
+  wild_flax  colinas, rio, taiga
+
+GRUPO (overworld) -> recursos que concentra
+  floresta   carvao, pedra_luminosa, cebola, apple, durian, hawberry, kiwi, mango, orange, mini_melon, wild_sweet_potato
+  taiga      diamante, blackstone, cenoura, batata, apple, cranberry, peach, pear, salmonberries, wild_asparagus, wild_flax
+  selva      ouro, esmeralda, tomate, arroz, bayberry, durian, lychee, orange, pineapple, cinnamon_tree, wild_sweet_potato
+  savana     carvao, sal, cebola, cenoura, durian, lychee, mango, mangosteen, pineapple, cantaloupe, wild_peanuts
+  badlands   cobre, quartzo, tomate, fig, hamimelon, lemon, cantaloupe, wild_chili_pepper, wild_peanuts, wild_corn
+  montanha   ouro, quartzo, cebola, batata, blueberry, salmonberries
+  colinas    diamante, redstone, shroomlight, repolho, cenoura, blueberry, hawberry, kiwi, persimmon, mini_melon, wild_asparagus, wild_flax
+  praia      carvao, lapis, beterraba, arroz, bayberry, lemon, mango, mangosteen, orange, cinnamon_tree, wild_chili_pepper
+  rio        ferro, redstone, repolho, beterraba, hawberry, kiwi, peach, pear, persimmon, wild_asparagus, wild_flax
+  mar        cobre, sal
+  deserto    cobre, lapis, tomate, fig, hamimelon, lemon, cantaloupe, wild_chili_pepper, wild_peanuts, wild_corn
+  planicie   ferro, esmeralda, repolho, apple, fig, hamimelon, peach, pear, persimmon, mini_melon, wild_corn
+  pantano    ouro, sal, shroomlight, beterraba, arroz, bayberry, cranberry, lychee, mangosteen, pineapple, cinnamon_tree, wild_sweet_potato
+  neve       ferro, pedra_luminosa, blackstone, batata, blueberry, cranberry, salmonberries

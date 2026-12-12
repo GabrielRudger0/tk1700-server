@@ -456,7 +456,7 @@
           }
         },
         {
-          "biome": "minecraft:mushroom_fields",
+          "biome": "minecraft:deep_ocean",
           "parameters": {
             "continentalness": [
               -1.2,
@@ -1326,7 +1326,7 @@
           }
         },
         {
-          "biome": "terralith:granite_cliffs",
+          "biome": "terralith:savanna_slopes",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -1386,7 +1386,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -1416,7 +1416,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -1896,7 +1896,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -1926,7 +1926,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -2646,7 +2646,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -2676,7 +2676,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -3096,7 +3096,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -3426,7 +3426,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -3606,7 +3606,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -3996,7 +3996,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -4026,7 +4026,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -4056,7 +4056,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -4326,7 +4326,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -4926,7 +4926,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -4956,7 +4956,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -5676,7 +5676,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -5706,7 +5706,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -6216,7 +6216,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               0.03,
@@ -6696,7 +6696,7 @@
           }
         },
         {
-          "biome": "terralith:lush_desert",
+          "biome": "minecraft:bamboo_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -6726,7 +6726,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -6816,7 +6816,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.03,
@@ -7686,7 +7686,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -8226,7 +8226,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.3,
@@ -8676,7 +8676,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -8706,7 +8706,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -9636,7 +9636,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -10116,7 +10116,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -10296,7 +10296,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -10686,7 +10686,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -10716,7 +10716,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -10746,7 +10746,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -11016,7 +11016,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -11166,7 +11166,7 @@
           }
         },
         {
-          "biome": "terralith:scarlet_mountains",
+          "biome": "terralith:rocky_mountains",
           "parameters": {
             "continentalness": [
               0.03,
@@ -11196,7 +11196,7 @@
           }
         },
         {
-          "biome": "terralith:scarlet_mountains",
+          "biome": "terralith:rocky_mountains",
           "parameters": {
             "continentalness": [
               0.03,
@@ -12096,7 +12096,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.3,
@@ -12606,7 +12606,7 @@
           }
         },
         {
-          "biome": "terralith:scarlet_mountains",
+          "biome": "terralith:rocky_mountains",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -12636,7 +12636,7 @@
           }
         },
         {
-          "biome": "terralith:scarlet_mountains",
+          "biome": "terralith:rocky_mountains",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -12966,7 +12966,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.03,
@@ -12996,7 +12996,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -13056,7 +13056,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -13086,7 +13086,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -13116,7 +13116,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -13146,7 +13146,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -13206,7 +13206,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.62,
@@ -13236,7 +13236,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -13266,7 +13266,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -13296,7 +13296,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -13596,7 +13596,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -13626,7 +13626,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -14316,7 +14316,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -14346,7 +14346,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -14706,7 +14706,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -15096,7 +15096,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -15336,7 +15336,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -15366,7 +15366,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -15816,7 +15816,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -15846,7 +15846,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -16236,7 +16236,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.03,
@@ -16386,7 +16386,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16416,7 +16416,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16446,7 +16446,7 @@
           }
         },
         {
-          "biome": "terralith:scarlet_mountains",
+          "biome": "terralith:rocky_mountains",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16596,7 +16596,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16716,7 +16716,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16836,7 +16836,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16866,7 +16866,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -16986,7 +16986,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.62,
@@ -17226,7 +17226,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -17526,7 +17526,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -18006,7 +18006,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -18036,7 +18036,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -18666,7 +18666,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.03,
@@ -19026,7 +19026,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -19056,7 +19056,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -19326,7 +19326,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.3,
@@ -19836,7 +19836,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.3,
@@ -19986,7 +19986,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.62,
@@ -20046,7 +20046,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -20076,7 +20076,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -21126,7 +21126,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -21516,7 +21516,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -23946,7 +23946,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -24576,7 +24576,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -24726,7 +24726,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -26286,7 +26286,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               0.62,
@@ -26736,7 +26736,7 @@
           }
         },
         {
-          "biome": "terralith:lush_desert",
+          "biome": "minecraft:bamboo_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -26826,7 +26826,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.62,
@@ -27516,7 +27516,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -27546,7 +27546,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -28206,7 +28206,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -28236,7 +28236,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -28416,7 +28416,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -28836,7 +28836,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -29466,7 +29466,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -29496,7 +29496,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -29676,7 +29676,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -30036,7 +30036,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -30126,7 +30126,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -30486,7 +30486,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -30606,7 +30606,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -30846,7 +30846,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.03,
@@ -31416,7 +31416,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -31596,7 +31596,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               0.03,
@@ -32016,7 +32016,7 @@
           }
         },
         {
-          "biome": "terralith:lush_desert",
+          "biome": "minecraft:bamboo_jungle",
           "parameters": {
             "continentalness": [
               0.03,
@@ -32106,7 +32106,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.03,
@@ -32406,7 +32406,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -33126,7 +33126,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.3,
@@ -33696,7 +33696,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.3,
@@ -36096,7 +36096,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.3,
@@ -36366,7 +36366,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -36396,7 +36396,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -36876,7 +36876,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -37326,7 +37326,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -37356,7 +37356,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -37386,7 +37386,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -37956,7 +37956,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -38136,7 +38136,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -38166,7 +38166,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -38196,7 +38196,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -38616,7 +38616,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -39006,7 +39006,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -39036,7 +39036,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -39756,7 +39756,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -40026,7 +40026,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -40596,7 +40596,7 @@
           }
         },
         {
-          "biome": "minecraft:ice_spikes",
+          "biome": "minecraft:snowy_plains",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -41076,7 +41076,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -41556,7 +41556,7 @@
           }
         },
         {
-          "biome": "terralith:desert_oasis",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -41976,7 +41976,7 @@
           }
         },
         {
-          "biome": "terralith:emerald_peaks",
+          "biome": "minecraft:jagged_peaks",
           "parameters": {
             "continentalness": [
               0.03,
@@ -42036,7 +42036,7 @@
           }
         },
         {
-          "biome": "terralith:emerald_peaks",
+          "biome": "minecraft:jagged_peaks",
           "parameters": {
             "continentalness": [
               0.03,
@@ -42786,7 +42786,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -43026,7 +43026,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.03,
@@ -43206,7 +43206,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.3,
@@ -43236,7 +43236,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -43266,7 +43266,7 @@
           }
         },
         {
-          "biome": "terralith:emerald_peaks",
+          "biome": "minecraft:jagged_peaks",
           "parameters": {
             "continentalness": [
               0.3,
@@ -43476,7 +43476,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.3,
@@ -43896,7 +43896,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.62,
@@ -44136,7 +44136,7 @@
           }
         },
         {
-          "biome": "terralith:emerald_peaks",
+          "biome": "minecraft:jagged_peaks",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -44196,7 +44196,7 @@
           }
         },
         {
-          "biome": "terralith:emerald_peaks",
+          "biome": "minecraft:jagged_peaks",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -44706,7 +44706,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -45126,7 +45126,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.03,
@@ -45276,7 +45276,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.3,
@@ -45366,7 +45366,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -45396,7 +45396,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -45516,7 +45516,7 @@
           }
         },
         {
-          "biome": "minecraft:badlands",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               0.62,
@@ -45546,7 +45546,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "terralith:tropical_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -46116,7 +46116,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -46326,7 +46326,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -46746,7 +46746,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -47226,7 +47226,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -47256,7 +47256,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               -0.11,
@@ -47826,7 +47826,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -48096,7 +48096,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -48126,7 +48126,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.3,
@@ -48216,7 +48216,7 @@
           }
         },
         {
-          "biome": "minecraft:wooded_badlands",
+          "biome": "minecraft:sparse_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -48246,7 +48246,7 @@
           }
         },
         {
-          "biome": "terralith:bryce_canyon",
+          "biome": "terralith:rocky_jungle",
           "parameters": {
             "continentalness": [
               0.62,
@@ -48456,7 +48456,7 @@
           }
         },
         {
-          "biome": "minecraft:desert",
+          "biome": "minecraft:savanna",
           "parameters": {
             "continentalness": [
               -0.2,
@@ -49056,7 +49056,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.03,
@@ -49536,7 +49536,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.03,
@@ -49566,7 +49566,7 @@
           }
         },
         {
-          "biome": "minecraft:savanna_plateau",
+          "biome": "terralith:sandstone_valley",
           "parameters": {
             "continentalness": [
               0.03,
@@ -49956,7 +49956,7 @@
           }
         },
         {
-          "biome": "terralith:savanna_badlands",
+          "biome": "terralith:desert_canyon",
           "parameters": {
             "continentalness": [
               0.3,
@@ -50376,7 +50376,7 @@
           }
         },
         {
-          "biome": "terralith:hot_shrubland",
+          "biome": "minecraft:desert",
           "parameters": {
             "continentalness": [
               0.3,

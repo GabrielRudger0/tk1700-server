@@ -2,8 +2,12 @@
     "feature":  "minecraft:ore_gold_buried",
     "placement":  [
                       {
+                          "type":  "minecraft:rarity_filter",
+                          "chance":  8
+                      },
+                      {
                           "type":  "minecraft:count",
-                          "count":  1
+                          "count":  4
                       },
                       {
                           "type":  "minecraft:in_square"

@@ -2,7 +2,7 @@
   "replace": false,
   "values": [
     "#riqueza:grupo/neve",
-    "#riqueza:grupo/montanha",
-    "#riqueza:grupo/pantano"
+    "#riqueza:grupo/taiga",
+    "#riqueza:grupo/montanha"
   ]
 }

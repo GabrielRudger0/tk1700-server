@@ -1,0 +1,6 @@
+{
+  "MapaX": 1700,
+  "MapaZ": 1550,
+  "FaixaClima": 268,
+  "Nota": "MapaX/MapaZ = meio mapa em blocos (igual a limite_mapa.js; borda_auto.js usa 2 x MapaX). FaixaClima = MapaZ x 190 / 1100, a mesma proporcao do mapa aprovado antes. Se mudar aqui, ajuste os dois arquivos KubeJS a mao."
+}

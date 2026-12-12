@@ -1,8 +1,8 @@
-// Limite do mapa em retangulo (a borda do jogo e quadrada; aqui ela fica em 2400 e este script
+// Limite do mapa em retangulo (a borda do jogo e quadrada; aqui ela fica em 3400 e este script
 // aperta o norte-sul). Quem passar de LIMITE_X ou LIMITE_Z e trazido de volta.
 // Criativo e espectador passam livremente.
-const LIMITE_X = 1200
-const LIMITE_Z = 1100
+const LIMITE_X = 1700
+const LIMITE_Z = 1550
 let limiteContador = 0
 
 ServerEvents.tick(event => {

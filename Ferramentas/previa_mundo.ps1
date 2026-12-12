@@ -15,16 +15,19 @@
 param(
   [string]$Servidor = (Join-Path $PSScriptRoot '..'),
   [int]$Semente = -1,
-  [int]$Raio = 1250,                  # metade do lado do quadrado gerado, em blocos (mapa: X +-1200, Z +-1100)
+  [int]$Raio = 0,                     # metade do lado do quadrado gerado, em blocos; 0 = maior meio-mapa + 100 (mapa.json)
   [int]$Escala = 2,                   # blocos por pixel na imagem
   [string]$Pasta = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'tk1700_previa'),
   [string]$MemoriaMax = '3G',
-  [int]$FaixaClima = 190,
+  [int]$FaixaClima = 0,                # 0 = le de mapa.json
   [string]$OndulacaoClima = '0.25',
   [string]$PosicaoClima = '0.0',
   [switch]$SoDesenhar
 )
 $ErrorActionPreference = 'Stop'
+$cfgMapa = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'mapa.json') -Raw | ConvertFrom-Json
+if ($FaixaClima -le 0) { $FaixaClima = [int]$cfgMapa.FaixaClima }
+if ($Raio -le 0) { $Raio = [Math]::Max([int]$cfgMapa.MapaX, [int]$cfgMapa.MapaZ) + 100 }
 $srv = (Resolve-Path -LiteralPath $Servidor).Path
 $saida = Join-Path $PSScriptRoot 'previas'
 New-Item -ItemType Directory -Force -Path $saida | Out-Null
@@ -288,7 +291,9 @@ public static class TkMapa {
     MarcarVilas(bb, vilas, raio, escala);
     bb.Save(png2, ImageFormat.Png);
     var sb = new System.Text.StringBuilder();
-    string[] nomesFaixa = { "equador (|Z|<220)", "tropical (220-440)", "subtropical (440-660)", "temperado (660-880)", "polar (880-1100)" };
+    string[] rotulos = { "equador", "tropical", "subtropical", "temperado", "polar" };
+    string[] nomesFaixa = new string[5];
+    for (int k5 = 0; k5 < 5; k5++) nomesFaixa[k5] = rotulos[k5] + " (" + (mapaZ * k5 / 5) + "-" + (mapaZ * (k5 + 1) / 5) + ")";
     for (int fx = 0; fx < 5; fx++) {
       int tot = 0; for (int i = 4; i <= nc; i++) tot += porFaixa[fx, i];
       sb.Append("  " + nomesFaixa[fx] + ": ");
@@ -379,7 +384,7 @@ public static class TkMapa {
 
 function Desenhar-Previa([string]$worldDir, [string]$semente) {
   $png = Join-Path $saida "mapa_$semente.png"
-  $r = [TkMapa]::Desenhar((Join-Path $worldDir 'region'), $png, $Raio, $Escala, 1200, 1100, "Totalen Krieg 1700 - semente $semente")
+  $r = [TkMapa]::Desenhar((Join-Path $worldDir 'region'), $png, $Raio, $Escala, [int]$cfgMapa.MapaX, [int]$cfgMapa.MapaZ, "Totalen Krieg 1700 - semente $semente")
   $total = $r.Terra + $r.Agua
   $pct = if ($total) { [Math]::Round(100.0 * $r.Terra / $total, 1) } else { 0 }
   Write-Host ""

@@ -25,11 +25,32 @@ param(
   [int]$GruposRaros = 2,              # em quantos grupos cada recurso raro e rico
   [double]$DensidadeRaros = 1.0,      # multiplicador dos raros nos grupos ricos (1 = igual ao jogo base)
   [double]$DensidadePobreRaros = 0.0, # fracao dos raros fora dos grupos ricos (0 = nenhum)
-  [switch]$Forcar                     # permite rodar mesmo com mundo ja gerado (nao afeta chunks existentes)
+  [int]$MapaX = 0,                    # meio mapa leste-oeste; 0 = le de mapa.json
+  [int]$MapaZ = 0,                    # meio mapa norte-sul; 0 = le de mapa.json
+  [int]$MargemMar = 60,               # mar minimo entre a terra e a borda do mapa
+  [int]$CanalMin = 40,                # mar minimo entre os continentes
+  [int]$MarIlhas = 40,                # mar minimo entre uma ilha e qualquer outra terra
+  [int]$NumContinentes = 3,           # 1 a 3
+  [double]$EscCont = 1.8,             # tamanho inicial dos continentes (encolhe se nao couber)
+  [double]$TerraMinCont = 0.20,       # fracao minima de terra so com os continentes
+  [double]$ChanceCordilheira = 0.5,   # chance de cada continente ter uma cordilheira (0 a 1)
+  [double]$Rugosidade3D = 0.4,        # 1 = ruido 3D do jogo (morros de +-10 blocos); menor = terreno mais liso
+  [double]$AlvoTerra = 0.32,          # alvo de terra total estimada (o minimo exigido e 30%)
+  [switch]$Forcar                    # permite rodar mesmo com mundo ja gerado (nao afeta chunks existentes)
 )
 
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
+$VersaoSorteio = '2026-12-11k'   # muda sempre que a sequencia de sorteios muda (a mesma semente so repete o mapa na mesma versao)
+
+# tamanho do mapa: um unico lugar (mapa.json), usado tambem por novo_mundo.ps1 e previa_mundo.ps1.
+# limite_mapa.js e borda_auto.js (KubeJS) nao leem o arquivo: ajuste-os a mao se mudar o mapa.
+$cfgMapa = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'mapa.json') -Raw | ConvertFrom-Json
+if ($MapaX -le 0) { $MapaX = [int]$cfgMapa.MapaX }
+if ($MapaZ -le 0) { $MapaZ = [int]$cfgMapa.MapaZ }
+if ($NumContinentes -lt 1 -or $NumContinentes -gt 3) { throw "NumContinentes deve ser 1, 2 ou 3." }
+if ($DensidadePobre -lt 0 -or $DensidadeRica -lt 0 -or $DensidadeRaros -lt 0 -or $DensidadePobreRaros -lt 0) { throw "As densidades nao podem ser negativas." }
+if ($AlvoTerra -lt 0.30 -or $AlvoTerra -gt 0.6) { throw "AlvoTerra deve ficar entre 0.30 e 0.60." }
 
 $srv = (Resolve-Path -LiteralPath $Servidor).Path
 $world = Join-Path $srv 'world'
@@ -156,25 +177,24 @@ foreach ($rec in $ricos.Keys) {
 function Clonar([string]$molde, [double]$fator) {
   $j = Get-Content -LiteralPath (Join-Path $moldes "$molde.json") -Raw | ConvertFrom-Json
   $novo = @()
-  $escalado = $false
+  $temRaridade = @($j.placement | Where-Object { $_.type -eq 'minecraft:rarity_filter' }).Count -gt 0
   foreach ($p in $j.placement) {
-    if ($p.type -eq 'minecraft:count' -and ($p.count -is [int] -or $p.count -is [long])) {
-      $p.count = [int][Math]::Max(1, [Math]::Round($p.count * $fator))
-      $escalado = $true
-    } elseif ($p.type -eq 'minecraft:rarity_filter') {
-      $p.chance = [int][Math]::Max(1, [Math]::Round($p.chance / $fator))
-      $escalado = $true
+    if ($p.type -eq 'minecraft:rarity_filter') {
+      $p.chance = [int][Math]::Max(1, [Math]::Round($p.chance / $fator, [MidpointRounding]::AwayFromZero))
+    } elseif ($p.type -eq 'minecraft:count' -and ($p.count -is [int] -or $p.count -is [long]) -and $fator -ge 1.0 -and -not $temRaridade) {
+      $p.count = [int][Math]::Round($p.count * $fator, [MidpointRounding]::AwayFromZero)
     }
     $novo += $p
   }
-  if (-not $escalado -and $fator -lt 1.0) {
-    $r = New-Object psobject -Property @{ type = 'minecraft:rarity_filter'; chance = [int][Math]::Max(1, [Math]::Round(1.0 / $fator)) }
+  # fator < 1 sem rarity_filter no molde: mantem o count e sorteia o chunk (1 em 1/fator),
+  # assim a fracao fica exata (ex.: count 7 x 0,125 vira 7 com chance 1 em 8, nao 1).
+  if (-not $temRaridade -and $fator -lt 1.0) {
+    $r = New-Object psobject -Property @{ type = 'minecraft:rarity_filter'; chance = [int][Math]::Max(1, [Math]::Round(1.0 / $fator, [MidpointRounding]::AwayFromZero)) }
     $novo = @($r) + $novo
   }
   $j.placement = $novo
   return ($j | ConvertTo-Json -Depth 20)
 }
-
 # Escreve clones e modificadores de um recurso. Devolve os ids originais (a remover) e os clones pobres.
 function EscreverRecurso([string]$rec, [string[]]$feats, [double]$densRica, [double]$densPobre) {
   $ricasIds = @(); $pobresIds = @(); $remover = @()
@@ -279,18 +299,93 @@ foreach ($c in $culturas.Keys) {
 # ---------- mapa: 3 continentes + ilhas (mod More Density Functions) ----------
 # Substitui o "continents" do jogo/Continents: so existe terra nos lobulos sorteados abaixo.
 # Cada continente e a uniao de varias elipses (lobulos), para o contorno nao parecer uma elipse;
-# as ilhas sao elipses menores. Tudo fica dentro do mapa (limite_mapa.js: X +-1200, Z +-1100),
-# com mar entre as terras e em volta de tudo. A mesma semente sempre gera o mesmo mapa.
+# as ilhas sao elipses menores. Tudo fica dentro do mapa (limite_mapa.js: X +-1700, Z +-1550),
+# com mar entre as terras e em volta de tudo. A mesma semente gera o mesmo mapa na mesma versao do script.
+if (-not (Test-Path -LiteralPath (Join-Path $srv 'mods'))) { throw "Pasta mods nao encontrada em $srv" }
 if (-not (Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter 'moredensityfunctions*.jar')) {
   throw "Mod More Density Functions nao encontrado em $srv\mods"
 }
-$MapaX = 1200; $MapaZ = 1100   # meio mapa (igual ao limite_mapa.js)
-$MargemMar = 160               # mar minimo entre a terra e a borda do mapa
-$CanalMin  = 180               # mar minimo entre os continentes
-$MarIlhas  = 90                # mar minimo entre uma ilha e qualquer outra terra
 $Folga     = 1.2               # o ruido do litoral empurra a costa para fora da elipse
 $Passo     = 40                # grade usada so para medir o mar entre as terras
 $rngMapa = New-Object System.Random (HashTexto "$Semente|mapa")
+# Estimativa da fracao de terra: amostra o mapa numa grade e conta os pontos cuja "distancia" ao
+# lobulo mais proximo (com golfos) e menor que o limiar de costa. Calibrado com a previa real.
+Add-Type -TypeDefinition @"
+using System;
+public static class TkTerraEstimada {
+  public static double Fracao(double[] x, double[] z, double[] a, double[] b, double[] ang,
+                              double[] gx, double[] gz, double[] ga, double[] gb, double[] gang,
+                              double mapaX, double mapaZ, double passo, double lim) {
+    long terra = 0, total = 0;
+    for (double px = -mapaX; px <= mapaX; px += passo) for (double pz = -mapaZ; pz <= mapaZ; pz += passo) {
+      total++;
+      double d = 1e9;
+      for (int i = 0; i < x.Length; i++) {
+        double r = ang[i] * Math.PI / 180, c = Math.Cos(r), s = Math.Sin(r), dx = px - x[i], dz = pz - z[i];
+        double u = (dx * c + dz * s) / a[i], v = (-dx * s + dz * c) / b[i];
+        double q = Math.Sqrt(u * u + v * v); if (q < d) d = q;
+      }
+      for (int i = 0; i < gx.Length; i++) {
+        double r = gang[i] * Math.PI / 180, c = Math.Cos(r), s = Math.Sin(r), dx = px - gx[i], dz = pz - gz[i];
+        double u = (dx * c + dz * s) / ga[i], v = (-dx * s + dz * c) / gb[i];
+        double q = Math.Sqrt(u * u + v * v);
+        if (q < 1.0) { double loc = 1.8 - 0.8 * q; if (loc > d) d = loc; }
+      }
+      if (d < lim) terra++;
+    }
+    return (double)terra / total;
+  }
+}
+"@
+# Grade de posse da terra em C# (rapida): cada celula de 40 blocos guarda o numero do dono (0 = mar).
+Add-Type -TypeDefinition @"
+using System;
+public static class TkGrade {
+  public static int[] Celulas(double[] x, double[] z, double[] a, double[] b, double[] ang, int dono,
+                              double x0, double z0, double passo, int nx, int nz, double folga) {
+    var g = new int[nx * nz];
+    for (int i = 0; i < x.Length; i++) {
+      double r = ang[i] * Math.PI / 180, c = Math.Cos(r), s = Math.Sin(r);
+      double ex = Math.Sqrt(a[i]*c*(a[i]*c) + b[i]*s*(b[i]*s)) * folga, ez = Math.Sqrt(a[i]*s*(a[i]*s) + b[i]*c*(b[i]*c)) * folga;
+      int i0 = Math.Max(0, (int)Math.Floor((x[i] - ex - x0) / passo)), i1 = Math.Min(nx - 1, (int)Math.Ceiling((x[i] + ex - x0) / passo));
+      int j0 = Math.Max(0, (int)Math.Floor((z[i] - ez - z0) / passo)), j1 = Math.Min(nz - 1, (int)Math.Ceiling((z[i] + ez - z0) / passo));
+      for (int ii = i0; ii <= i1; ii++) for (int jj = j0; jj <= j1; jj++) {
+        double dx = x0 + ii * passo - x[i], dz = z0 + jj * passo - z[i];
+        double u = (dx * c + dz * s) / a[i], v = (-dx * s + dz * c) / b[i];
+        if (Math.Sqrt(u*u + v*v) < folga && g[ii * nz + jj] == 0) g[ii * nz + jj] = dono;
+      }
+    }
+    return g;
+  }
+  public static bool Encosta(int[] novas, int[] baseG, int nx, int nz, int raio) {
+    for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) {
+      int d = novas[i * nz + j]; if (d == 0) continue;
+      for (int di = -raio; di <= raio; di++) for (int dj = -raio; dj <= raio; dj++) {
+        if (di*di + dj*dj > raio*raio) continue;
+        int ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
+        int o = baseG[ii * nz + jj]; if (o != 0 && o != d) return true;
+      }
+    }
+    return false;
+  }
+  public static void Juntar(int[] baseG, int[] novas) { for (int k = 0; k < novas.Length; k++) if (novas[k] != 0 && baseG[k] == 0) baseG[k] = novas[k]; }
+}
+"@
+$GX0 = -$MapaX - 400.0; $GZ0 = -$MapaZ - 400.0
+$GNX = [int][Math]::Ceiling((2 * $MapaX + 800) / $Passo) + 1; $GNZ = [int][Math]::Ceiling((2 * $MapaZ + 800) / $Passo) + 1
+function GradeNova { New-Object 'int[]' ($GNX * $GNZ) }
+function CelulasG($lobs, [int]$dono) {
+  $L = @($lobs)
+  [TkGrade]::Celulas([double[]]@($L | % { $_.x }), [double[]]@($L | % { $_.z }), [double[]]@($L | % { $_.comprido }), [double[]]@($L | % { $_.largo }), [double[]]@($L | % { $_.angulo }), $dono, $GX0, $GZ0, [double]$Passo, $GNX, $GNZ, [double]$Folga)
+}
+function EncostaG($novas, $base, [double]$minimo) { [TkGrade]::Encosta($novas, $base, $GNX, $GNZ, [int][Math]::Ceiling($minimo / $Passo)) }
+function JuntarG($base, $novas) { [TkGrade]::Juntar($base, $novas) }
+function TerraEstimada($lobs, $gols, [double]$lim) {
+  $L = @($lobs); $G = @($gols)
+  [TkTerraEstimada]::Fracao([double[]]@($L | % { $_.x }), [double[]]@($L | % { $_.z }), [double[]]@($L | % { $_.comprido }), [double[]]@($L | % { $_.largo }), [double[]]@($L | % { $_.angulo }),
+    [double[]]@($G | % { $_.x }), [double[]]@($G | % { $_.z }), [double[]]@($G | % { $_.comprido }), [double[]]@($G | % { $_.largo }), [double[]]@($G | % { $_.angulo }),
+    [double]$MapaX, [double]$MapaZ, 20.0, $lim)
+}
 
 function Lobulo($x, $z, $a, $b, $ang, $dono) {
   @{ x = [double]$x; z = [double]$z; comprido = [double]$a; largo = [double]$b; angulo = [double]$ang; dono = $dono }
@@ -310,100 +405,115 @@ function CabeNoMapa($lb) {
   $e = Extensao $lb
   ([Math]::Abs($lb.x) + $e[0] -le $MapaX - $MargemMar) -and ([Math]::Abs($lb.z) + $e[1] -le $MapaZ - $MargemMar)
 }
-function Celulas($lobulos) {
-  $cel = @{}
-  foreach ($lb in $lobulos) {
-    $e = Extensao $lb
-    $i0 = [Math]::Floor(($lb.x - $e[0]) / $Passo); $i1 = [Math]::Ceiling(($lb.x + $e[0]) / $Passo)
-    $j0 = [Math]::Floor(($lb.z - $e[1]) / $Passo); $j1 = [Math]::Ceiling(($lb.z + $e[1]) / $Passo)
-    for ($i = $i0; $i -le $i1; $i++) { for ($j = $j0; $j -le $j1; $j++) {
-      $k = "$i,$j"
-      if (-not $cel.ContainsKey($k) -and (DistLobulo $lb ($i * $Passo) ($j * $Passo)) -lt $Folga) { $cel[$k] = $lb.dono }
-    } }
-  }
-  $cel
-}
-# verdadeiro se alguma celula de $novas fica a menos de $minimo blocos de terra de outro dono em $base
-function Encosta($novas, $base, [double]$minimo) {
-  $raio = [int][Math]::Ceiling($minimo / $Passo)
-  foreach ($k in $novas.Keys) {
-    $p = $k.Split(','); $i = [int]$p[0]; $j = [int]$p[1]; $dono = $novas[$k]
-    for ($di = -$raio; $di -le $raio; $di++) { for ($dj = -$raio; $dj -le $raio; $dj++) {
-      if ($di * $di + $dj * $dj -gt $raio * $raio) { continue }
-      $o = $base["$($i + $di),$($j + $dj)"]
-      if ($o -and $o -ne $dono) { return $true }
-    } }
-  }
-  $false
-}
-
 # 3 continentes em volta do centro (angulo inicial sorteado, cerca de 120 graus entre eles).
 # Um e grande e os outros dois medios; a direcao do corpo principal e livre (0 a 180 graus);
 # os lobulos extras nascem colados em qualquer lobulo ja existente (formam bracos e penisulas
 # em cadeia); e as vezes uma "mordida" de mar abre um golfo ou mar interno.
-$NumContinentes = 3
-$AlcancePolar = 800   # pelo menos um continente chega a |Z| >= 760 (faixa de neve)
+# O mapa precisa ter no minimo 30% de terra (estimada pela grade): os continentes entram com no minimo
+# TerraMinCont e as ilhas completam ate AlvoTerra. Se nao chegar a 30%, o sorteio e refeito.
+$Esc = $MapaZ / 1100.0          # posicoes e distancias em relacao ao mapa de referencia (1100 de meio-mapa norte-sul)
+$LimiarCosta = 1.02             # distancia do lobulo que conta como terra (calibrado com a previa real)
+$AlcancePolar = 800 * $Esc      # pelo menos um continente chega perto dos polos (faixa de neve)
 $donosCont = @('A', 'B', 'C')
-$lobulos = $null; $golfos = @()
-$escalaTent = 1.0
-for ($t = 0; $t -lt 3000 -and -not $lobulos; $t++) {
-  if ($t -gt 0 -and $t % 600 -eq 0) { $escalaTent *= 0.93 }   # se nao encaixa, encolhe um pouco
-  $grande = $rngMapa.Next($NumContinentes)
-  $giro = $rngMapa.NextDouble() * 2 * [Math]::PI
-  $tent = @(); $golfosTent = @()
-  for ($k = 0; $k -lt $NumContinentes; $k++) {
-    $dono = $donosCont[$k]
-    $tam = $escalaTent * $(if ($k -eq $grande) { 1.1 + 0.165 * $rngMapa.NextDouble() } else { 0.79 + 0.18 * $rngMapa.NextDouble() })
-    $ang = $giro + $k * 2 * [Math]::PI / $NumContinentes + ($rngMapa.NextDouble() - 0.5) * 0.6
-    $raioC = $rngMapa.Next(480, 640)
-    $cx = [int]($raioC * [Math]::Cos($ang)); $cz = [int]($raioC * [Math]::Sin($ang) * $MapaZ / $MapaX * 1.15)
-    # metade das vezes o corpo principal fica no sentido norte-sul (atravessa varios climas)
-    $angP = if ($rngMapa.NextDouble() -lt 0.5) { $rngMapa.Next(65, 116) } else { $rngMapa.Next(0, 180) }
-    $principal = Lobulo $cx $cz ($tam * $rngMapa.Next(400, 541)) ($tam * $rngMapa.Next(210, 311)) $angP $dono
-    $meus = @($principal)
-    $extras = $rngMapa.Next(4, 7)
-    for ($e = 0; $e -lt $extras; $e++) {
-      $pai = $meus[$rngMapa.Next($meus.Count)]
-      $a = $rngMapa.NextDouble() * 2 * [Math]::PI
-      $dd = $pai.comprido * (0.55 + 0.35 * $rngMapa.NextDouble())
-      $f2 = 0.5 + 0.3 * $rngMapa.NextDouble()
-      $meus += Lobulo ($pai.x + $dd * [Math]::Cos($a)) ($pai.z + $dd * [Math]::Sin($a)) ($pai.comprido * $f2) ($pai.largo * $f2 * (0.7 + 0.4 * $rngMapa.NextDouble())) ($rngMapa.Next(0, 180)) $dono
-    }
-    $tent += $meus
-    if ($rngMapa.NextDouble() -lt 0.5) {
-      $a = $rngMapa.NextDouble() * 2 * [Math]::PI; $dd = $principal.comprido * (0.4 + 0.4 * $rngMapa.NextDouble())
-      $golfosTent += Lobulo ($cx + $dd * [Math]::Cos($a)) ($cz + $dd * [Math]::Sin($a)) ($tam * $rngMapa.Next(120, 221)) ($tam * $rngMapa.Next(70, 141)) ($rngMapa.Next(0, 180)) "golfo$dono"
-    }
+# Os continentes sao colocados UM DE CADA VEZ (o grande primeiro), cada um fugindo dos ja colocados
+# (mar minimo CanalMin). Se o conjunto nao chega na terra minima ou no alcance polar, recomeca.
+function NovoContinente($dono, [double]$tamC) {
+  $px = [int](($rngMapa.NextDouble() * 2 - 1) * ($MapaX - 350 * $Esc / 1.4))
+  $pz = [int](($rngMapa.NextDouble() * 2 - 1) * ($MapaZ - 350 * $Esc / 1.4))
+  $angP = if ($rngMapa.NextDouble() -lt 0.5) { $rngMapa.Next(65, 116) } else { $rngMapa.Next(0, 180) }
+  $principal = Lobulo $px $pz ($tamC * $rngMapa.Next(400, 541)) ($tamC * $rngMapa.Next(210, 311)) $angP $dono
+  $meus = @($principal)
+  $extras = $rngMapa.Next(4, 7)
+  for ($e = 0; $e -lt $extras; $e++) {
+    $pai = $meus[$rngMapa.Next($meus.Count)]
+    $a = $rngMapa.NextDouble() * 2 * [Math]::PI
+    $dd = $pai.comprido * (0.55 + 0.35 * $rngMapa.NextDouble())
+    $f2 = 0.5 + 0.3 * $rngMapa.NextDouble()
+    $meus += Lobulo ($pai.x + $dd * [Math]::Cos($a)) ($pai.z + $dd * [Math]::Sin($a)) ($pai.comprido * $f2) ($pai.largo * $f2 * (0.7 + 0.4 * $rngMapa.NextDouble())) ($rngMapa.Next(0, 180)) $dono
   }
-  if (@($tent | Where-Object { -not (CabeNoMapa $_) }).Count -gt 0) { continue }
-  # alguma terra precisa chegar perto dos polos (neve em terra); depois de 2000 tentativas, desiste disso
-  $alcance = ($tent | ForEach-Object { [Math]::Abs($_.z) + (Extensao $_)[1] / $Folga } | Measure-Object -Maximum).Maximum
-  if ($t -lt 2000 -and $alcance -lt $AlcancePolar) { continue }
-  $cel = Celulas $tent
-  if (-not (Encosta $cel $cel $CanalMin)) { $lobulos = $tent; $terra = $cel; $golfos = $golfosTent }
-}
-if (-not $lobulos) { throw "Nao consegui encaixar os $NumContinentes continentes; diminua CanalMin ou MargemMar." }# ilhas: 7 a 10. As duas primeiras sao polares (uma ao norte, outra ao sul, |Z| 740 a 860);
-# as outras misturam medias e pequenas e podem formar arquipelagos (mar minimo menor).
-$querIlhas = $rngMapa.Next(7, 11); $nIlhas = 0
-$sinalPolar = $rngMapa.Next(2) * 2 - 1
-for ($t = 0; $t -lt 12000 -and $nIlhas -lt $querIlhas; $t++) {
-  $dono = "I$($nIlhas + 1)"
-  $polar = $nIlhas -lt 2 -and $t -lt 6000
-  if ($polar) {
-    $sinal = if ($nIlhas -eq 0) { $sinalPolar } else { -$sinalPolar }
-    $iz = $sinal * $rngMapa.Next(740, 861); $ca = $rngMapa.Next(110, 199); $cb = $rngMapa.Next(72, 133)
-  } else {
-    $iz = $rngMapa.Next(-$MapaZ, $MapaZ + 1)
-    if ($rngMapa.NextDouble() -lt 0.4) { $ca = $rngMapa.Next(132, 221); $cb = $rngMapa.Next(77, 144) }
-    else { $ca = $rngMapa.Next(55, 111); $cb = $rngMapa.Next(38, 78) }
+  $gol = $null
+  if ($rngMapa.NextDouble() -lt 0.5) {
+    $a = $rngMapa.NextDouble() * 2 * [Math]::PI; $dd = $principal.comprido * (0.4 + 0.4 * $rngMapa.NextDouble())
+    $gol = Lobulo ($px + $dd * [Math]::Cos($a)) ($pz + $dd * [Math]::Sin($a)) ($tamC * $rngMapa.Next(120, 221)) ($tamC * $rngMapa.Next(70, 141)) ($rngMapa.Next(0, 180)) "golfo$dono"
   }
-  $ilha = Lobulo ($rngMapa.Next(-$MapaX, $MapaX + 1)) $iz $ca $cb ($rngMapa.Next(0, 180)) $dono
-  if (-not (CabeNoMapa $ilha)) { continue }
-  $celIlha = Celulas @($ilha)
-  if (Encosta $celIlha $terra $MarIlhas) { continue }
-  $lobulos += $ilha; $nIlhas++
-  foreach ($k in $celIlha.Keys) { $terra[$k] = $dono }
+  @{ lobulos = $meus; golfo = $gol }
 }
+$cronoSorteio = [Diagnostics.Stopwatch]::StartNew()
+$lobulos = $null; $golfos = @(); $terra = $null; $terraAtual = 0.0; $nIlhas = 0; $nPolares = 0
+$mapaOk = $false
+for ($tentMapa = 1; $tentMapa -le 4 -and -not $mapaOk; $tentMapa++) {
+  $lobulos = $null; $golfos = @(); $terra = $null; $melhorFr = 0.0; $validos = 0; $maxFr = 0.0
+  for ($rodada = 0; $rodada -lt 60 -and $validos -lt 12; $rodada++) {
+    $escalaTent = [Math]::Pow(0.97, [Math]::Floor($rodada / 6))      # encolhe devagar se nao fecha
+    $grande = $rngMapa.Next($NumContinentes)
+    $ordem = @($grande) + @(0..($NumContinentes - 1) | Where-Object { $_ -ne $grande })
+    $tent = @(); $golfosTent = @(); $celAcum = GradeNova; $ok = $true
+    foreach ($k in $ordem) {
+      $dono = $donosCont[$k]
+      $fator = if ($k -eq $grande) { 1.1 + 0.165 * $rngMapa.NextDouble() } else { 0.79 + 0.18 * $rngMapa.NextDouble() }
+      $colocou = $false
+      for ($q = 0; $q -lt 80 -and -not $colocou; $q++) {
+        $cand = NovoContinente $dono ($escalaTent * $EscCont * $fator)
+        if (@($cand.lobulos | Where-Object { -not (CabeNoMapa $_) }).Count -gt 0) { continue }
+        $cel = CelulasG $cand.lobulos ($k + 1)
+        if (EncostaG $cel $celAcum $CanalMin) { continue }
+        $tent += $cand.lobulos; if ($cand.golfo) { $golfosTent += $cand.golfo }
+        JuntarG $celAcum $cel
+        $colocou = $true
+      }
+      if (-not $colocou) { $ok = $false; break }
+    }
+    if (-not $ok) { continue }
+    $fr = TerraEstimada $tent $golfosTent $LimiarCosta
+    if ($fr -gt $maxFr) { $maxFr = $fr }
+    if ($fr -lt $TerraMinCont) { continue }
+    $alcance = ($tent | ForEach-Object { [Math]::Abs($_.z) + (Extensao $_)[1] / $Folga } | Measure-Object -Maximum).Maximum
+    if ($rodada -lt 40 -and $alcance -lt $AlcancePolar) { continue }
+    $validos++
+    if ($fr -gt $melhorFr) { $melhorFr = $fr; $lobulos = $tent; $terra = $celAcum; $golfos = $golfosTent }   # fica com o conjunto que tem mais terra
+  }
+  Write-Host ("Tentativa {0}: continentes: {1} conjuntos validos, melhor com {2}% de terra ({3}s)" -f $tentMapa, $validos, [Math]::Round(100 * $melhorFr, 1), [int]$cronoSorteio.Elapsed.TotalSeconds)
+  if (-not $lobulos) { Write-Host ("  continentes nao fecharam (maior terra vista: {0}%); refazendo" -f [Math]::Round(100 * $maxFr, 1)); continue }
+  $alcSel = ($lobulos | ForEach-Object { [Math]::Abs($_.z) + (Extensao $_)[1] / $Folga } | Measure-Object -Maximum).Maximum
+  if ($alcSel -lt $AlcancePolar) { Write-Warning "Nenhum continente chega perto dos polos neste sorteio (exigencia relaxada)." }
+
+  # ilhas: de 7 a 10. As duas primeiras sao polares (uma ao norte, outra ao sul). Quando a terra esta
+  # abaixo do alvo, as ilhas seguintes saem grandes (tipo Madagascar) para fechar a conta sem passar de 10.
+  $querIlhas = $rngMapa.Next(7, 11); $nIlhas = 0; $nPolares = 0
+  $sinalPolar = $rngMapa.Next(2) * 2 - 1
+  $terraAtual = TerraEstimada $lobulos $golfos $LimiarCosta
+  for ($t = 0; $t -lt 4000 -and $nIlhas -lt $querIlhas; $t++) {
+    $dono = "I$($nIlhas + 1)"
+    $polar = $nIlhas -lt 2
+    if ($polar) {
+      $sinal = if ($nIlhas -eq 0) { $sinalPolar } else { -$sinalPolar }
+      $iz = $sinal * $rngMapa.Next([int](740 * $Esc), [int](860 * $Esc) + 1)
+      $ca = $rngMapa.Next([int](110 * $Esc), [int](199 * $Esc)); $cb = $rngMapa.Next([int](72 * $Esc), [int](133 * $Esc))
+    } else {
+      $iz = $rngMapa.Next(-$MapaZ, $MapaZ + 1)
+      $grandes = ($AlvoTerra - $terraAtual) -gt (0.02 * ($querIlhas - $nIlhas))
+      if ($grandes) { $ca = $rngMapa.Next(300, 520); $cb = $rngMapa.Next(160, 280) }
+      elseif ($rngMapa.NextDouble() -lt 0.4) { $ca = $rngMapa.Next([int](132 * $Esc), [int](221 * $Esc)); $cb = $rngMapa.Next([int](77 * $Esc), [int](144 * $Esc)) }
+      else { $ca = $rngMapa.Next([int](55 * $Esc), [int](111 * $Esc)); $cb = $rngMapa.Next([int](38 * $Esc), [int](78 * $Esc)) }
+    }
+    $ilha = Lobulo ($rngMapa.Next(-$MapaX, $MapaX + 1)) $iz $ca $cb ($rngMapa.Next(0, 180)) $dono
+    if (-not (CabeNoMapa $ilha)) { continue }
+    $dentroGolfo = $false   # um golfo apagaria a ilha (o golfo vira mar por cima de tudo)
+    foreach ($g in $golfos) { if ((DistLobulo $g $ilha.x $ilha.z) -lt 1.3) { $dentroGolfo = $true } }
+    if ($dentroGolfo) { continue }
+    $celIlha = CelulasG @($ilha) (10 + $nIlhas)
+    if (EncostaG $celIlha $terra $MarIlhas) { continue }
+    $lobulos += $ilha; $nIlhas++; if ($polar) { $nPolares++ }
+    JuntarG $terra $celIlha
+    $terraAtual = TerraEstimada $lobulos $golfos $LimiarCosta
+  }
+  Write-Host ("  ilhas prontas em {0}s: {1} ilhas ({2} polares), terra estimada {3}%" -f [int]$cronoSorteio.Elapsed.TotalSeconds, $nIlhas, $nPolares, [Math]::Round(100 * $terraAtual, 1))
+  if ($nIlhas -lt 7 -or $nPolares -lt 2) { Write-Host "  poucas ilhas ou sem as 2 polares; refazendo"; continue }
+  if ($terraAtual -lt 0.30) { Write-Host "  terra abaixo de 30%; refazendo"; continue }
+  $mapaOk = $true
+}
+if (-not $mapaOk) { throw "Nao consegui sortear um mapa valido (3 continentes, 7+ ilhas, 2 polares, 30% de terra) em 4 tentativas; rode de novo (outra semente) ou diminua CanalMin, MargemMar, MarIlhas ou TerraMinCont." }
+Write-Host ("Terra estimada: {0}% (minimo 30%), {1} ilhas ({2} polares)" -f ([Math]::Round(100 * $terraAtual, 1)), $nIlhas, $nPolares)
 $FormaGrande = 0.35   # baias, cabos e peninsulas
 $RecorteFino = 0.15   # detalhe do litoral
 function Num([double]$v) { $v.ToString('0.########', [Globalization.CultureInfo]::InvariantCulture) }
@@ -427,7 +537,11 @@ foreach ($i in $lobulos) {
   if ($donosCont -contains $i.dono) { $distCont = if ($distCont) { Op 'min' $distCont $d } else { $d } }
 }
 # golfos: dentro da "mordida" a distancia passa de 1 e vira mar (1.8 no centro, 1.0 na beira)
-foreach ($g in $golfos) { $dist = Op 'max' $dist (Op 'add' (Num 1.8) (Op 'mul' (Num -0.8) (DistElipse $g))) }
+foreach ($g in $golfos) {
+  $mordida = Op 'add' (Num 1.8) (Op 'mul' (Num -0.8) (DistElipse $g))
+  $dist = Op 'max' $dist $mordida
+  if ($distCont) { $distCont = Op 'max' $distCont $mordida }   # a umidade do interior tambem enxerga o golfo
+}
 function Ruido([string]$nome, [double]$forca) {
   Op 'mul' (Num $forca) ('{"type":"minecraft:noise","noise":"riqueza:' + $nome + '","xz_scale":1.0,"y_scale":0.0}')
 }
@@ -439,24 +553,29 @@ Gravar 'data\riqueza\worldgen\noise\litoral.json' '{"firstOctave":-6,"amplitudes
 Gravar 'data\riqueza\worldgen\density_function\ilhas_distancia.json' (Op 'add' (Op 'add' $dist $borda) (Op 'add' (Ruido 'forma' $FormaGrande) (Ruido 'litoral' $RecorteFino)))
 # distancia (0 = centro de um lobulo, 1 = litoral) -> continentalidade do jogo.
 # O interior fica em "meio do continente" (0.25) e nao no "interior profundo", onde nascem os picos.
-$pontos = @(@(0.0,0.25), @(0.35,0.18), @(0.65,0.06), @(0.85,-0.06), @(0.95,-0.13), @(1.0,-0.19), @(1.12,-0.3), @(1.3,-0.42), @(1.6,-0.62))
-$pts = ($pontos | ForEach-Object { '{"location":' + (Num $_[0]) + ',"value":' + (Num $_[1]) + ',"derivative":0.0}' }) -join ','
+# O relevo do Terralith (offset/factor/jaggedness) foi medido numericamente: a altura da terra depende quase so da
+# erosao, nao da continentalidade; e com continentalidade entre 0.03 e 0.12 o "factor" cai (terreno 3D solto:
+# balancos e pedacos flutuantes). Por isso o interior fica em 0.15 a 0.25 (longe dessa faixa) e a descida ate a
+# costa e curta. A faixa de costa/praia (-0.2 a -0.11) e larga, para a terra descer devagar ate a agua.
+$pontos = @(@(0.0,0.25), @(0.4,0.2), @(0.74,0.14), @(0.765,-0.02), @(0.86,-0.09), @(0.92,-0.12), @(0.97,-0.15), @(1.02,-0.19), @(1.12,-0.3), @(1.3,-0.42), @(1.6,-0.62))
 function Spline([string]$coord, $pontos) {
   $pts = ($pontos | ForEach-Object { '{"location":' + (Num $_[0]) + ',"value":' + (Num $_[1]) + ',"derivative":0.0}' }) -join ','
   '{"type":"minecraft:spline","spline":{"coordinate":"' + $coord + '","points":[' + $pts + ']}}'
 }
-# Cordilheira: uma faixa estreita (cerca de 90 blocos) ao longo do corpo principal de cada continente
+# Cordilheira: uma faixa (cerca de 280 blocos de largura, com bordas suaves) ao longo do corpo principal de cada continente
 # chega ao "interior profundo" e ganha erosao baixa -> picos de verdade (neve nas latitudes frias).
 # O resto do continente continua baixo. So vale dentro da terra (mascara pela distancia do litoral).
-$cord = $null
+$cord = $null; $nCord = 0
+$rngCord = New-Object System.Random (HashTexto "$Semente|cordilheira")
 foreach ($dn in $donosCont) {
   $pr = $lobulos | Where-Object { $_.dono -eq $dn } | Select-Object -First 1
-  if (-not $pr) { continue }
-  $faixa = Lobulo $pr.x $pr.z ($pr.comprido * 0.62) 45 $pr.angulo "cord$dn"
+  if (-not $pr -or $rngCord.NextDouble() -ge $ChanceCordilheira) { continue }   # nem todo continente tem cordilheira
+  $nCord++
+  $faixa = Lobulo $pr.x $pr.z ($pr.comprido * 0.62) (140 * $Esc) $pr.angulo "cord$dn"
   $d = DistElipse $faixa
   $cord = if ($cord) { Op 'min' $cord $d } else { $d }
 }
-# Picos (raros): em cerca de metade dos continentes, um macico de uns 180 blocos num ponto da
+# Picos (raros): em cerca de metade dos continentes, um macico de uns 450 blocos num ponto da
 # cordilheira sobe mais (interior bem profundo + erosao minima) -> picos nevados/de pedra.
 $macico = $null; $nMacicos = 0
 $rngPico = New-Object System.Random (HashTexto "$Semente|picos")
@@ -465,7 +584,7 @@ foreach ($dn in $donosCont) {
   if (-not $pr -or $rngPico.NextDouble() -ge 0.5) { continue }
   $tt = ($rngPico.NextDouble() - 0.5) * $pr.comprido * 0.8
   $ra = $pr.angulo * [Math]::PI / 180
-  $m = Lobulo ($pr.x + $tt * [Math]::Cos($ra)) ($pr.z + $tt * [Math]::Sin($ra)) 90 75 $pr.angulo "pico$dn"
+  $m = Lobulo ($pr.x + $tt * [Math]::Cos($ra)) ($pr.z + $tt * [Math]::Sin($ra)) (200 * $Esc) (165 * $Esc) $pr.angulo "pico$dn"
   $d = DistElipse $m
   $macico = if ($macico) { Op 'min' $macico $d } else { $d }
   $nMacicos++
@@ -473,19 +592,64 @@ foreach ($dn in $donosCont) {
 if (-not $macico) { $macico = Num 9 }   # nenhum pico neste sorteio
 Gravar 'data\riqueza\worldgen\density_function\macico.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $macico (Ruido 'litoral' 0.2)) + '}')
 Write-Host "Picos: $nMacicos macico(s)"
+if (-not $cord) { $cord = Num 9 }   # nenhuma cordilheira neste sorteio
+Write-Host "Cordilheiras: $nCord de $NumContinentes continentes"
 Gravar 'data\riqueza\worldgen\density_function\cordilheira.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'add' $cord (Ruido 'litoral' 0.25)) + '}')
 $baseCont = Spline 'riqueza:ilhas_distancia' $pontos
-$cordCont = Spline 'riqueza:cordilheira' @(@(0.0,0.6), @(0.6,0.45), @(1.0,0.2), @(1.3,-1.0))
-$mascara  = Spline 'riqueza:ilhas_distancia' @(@(0.0,1.0), @(0.75,1.0), @(0.95,-1.0))
-Gravar 'data\minecraft\worldgen\density_function\overworld\continents.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:cache_2d","argument":' + (Op 'max' (Op 'max' $baseCont (Op 'min' $cordCont $mascara)) (Op 'min' (Spline 'riqueza:macico' @(@(0.0,0.9), @(0.7,0.6), @(1.0,0.3), @(1.3,-1.0))) $mascara)) + '}}')
+# Transicoes largas e suaves: uma queda brusca de continentalidade/erosao vira paredao de pedra no jogo.
+$cordCont = Spline 'riqueza:cordilheira' @(@(0.0,0.5), @(0.6,0.4), @(1.0,0.28), @(1.6,0.1), @(2.2,-0.4))
+$mascara  = Spline 'riqueza:ilhas_distancia' @(@(0.0,1.0), @(0.35,1.0), @(1.0,-1.0))   # tira a montanha aos poucos perto da costa
+# Para a erosao a mascara e o contrario: perto da costa ela tem que ir para 0 (terreno plano), nunca para -1 (montanha)
+$mascaraEro = Spline 'riqueza:ilhas_distancia' @(@(0.0,-1.0), @(0.4,-1.0), @(0.95,0.0), @(2.0,0.0))
+Gravar 'data\minecraft\worldgen\density_function\overworld\continents.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:cache_2d","argument":' + (Op 'max' (Op 'max' $baseCont (Op 'min' $cordCont $mascara)) (Op 'min' (Spline 'riqueza:macico' @(@(0.0,0.75), @(0.6,0.55), @(1.0,0.38), @(1.5,0.15), @(2.2,-1.0))) $mascara)) + '}}')
 
+# ---------- Tectonic (opcional) ----------
+# Se o jar do Tectonic estiver em mods, o relevo dele substitui o do Terralith/jogo base: ele nao le o
+# "continents" do jogo, e sim tectonic:noise/raw_continents (escala propria: -0.47 mar fundo, -0.2 costa,
+# -0.15..0 planicie, 0.1+ interior com "regioes" de relevo, ate 0.6). Aqui o nosso mapa de continentes e ilhas
+# (a continentalidade acima) e traduzido para essa escala. Erosao e cristas ficam com o ruido do Tectonic.
+# Fica sempre acima de -0.48: abaixo de -0.5 o Tectonic liga o gerador de ilhas proprio dele.
+$jarTect = Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter 'tectonic*.jar' -ErrorAction SilentlyContinue | Select-Object -First 1
+$usaTectonic = [bool]$jarTect
+if ($usaTectonic) {
+  # Medido numericamente nos splines do Tectonic (tect_eval): a altura depende mais da EROSAO que da continentalidade.
+  #   erosao |e| ~0 = cume (150-190), 0.15 = 70-140, 0.3 = 77-114, >= 0.45 = planicie/colinas de "regiao" (Y ~65).
+  #   raw -0.17 e abaixo = agua; raw -0.15 = linha da costa (Y ~64); raw 0.05 = interior (biomas de interior).
+  # Litoral: raw desce devagar ate a agua (faixa de praia -0.13 a -0.19).
+  $rawBase = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.05), @(0.5,0.05), @(0.7,0.01), @(0.82,-0.06), @(0.92,-0.13), @(0.98,-0.16), @(1.03,-0.19), @(1.1,-0.24), @(1.2,-0.33), @(1.35,-0.42), @(1.6,-0.47))
+  # Cordilheira e macicos (continentalidade do jogo > 0.25) ficam um pouco mais "interior" que a planicie.
+  $rawCord = Spline 'minecraft:overworld/continents' @(@(-1.0,-0.5), @(0.2,-0.5), @(0.25,0.05), @(0.5,0.07), @(0.75,0.09))
+  Gravar 'data\tectonic\worldgen\density_function\noise\raw_continents.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:clamp","input":' + (Op 'max' $rawBase $rawCord) + ',"min":-0.48,"max":0.7}}')
+  # Erosao: o ruido do Tectonic cai na faixa de montanha (|e| < 0.3) em quase metade do terreno. Aqui:
+  #  - fora da cordilheira |e| nunca fica abaixo de 0.25 (colinas suaves, sem cume);
+  #  - na cordilheira/macicos a erosao vai a ~0.08 no eixo (cadeia de cumes) e sobe nas bordas;
+  #  - perto da costa ela sobe para 0.6 (plano, praia). O ruido original continua variando o resto.
+  $ruidoEro = Op 'mul' (Num 2.0) '"tectonic:__constants/noise/erosion"'
+  $baseEro = Op 'max' ('{"type":"minecraft:abs","argument":' + $ruidoEro + '}') (Num 0.25)
+  $cordEro = Spline 'riqueza:cordilheira' @(@(0.0,0.08), @(0.45,0.12), @(0.9,0.26), @(1.3,0.4), @(1.8,0.6), @(2.6,1.0), @(3.0,1.0))
+  $macEro  = Spline 'riqueza:macico' @(@(0.0,0.05), @(0.6,0.12), @(1.3,0.35), @(2.0,0.7), @(2.6,1.0), @(3.0,1.0))
+  $costaEro = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.0), @(0.6,0.0), @(0.8,0.6), @(1.3,0.6), @(1.5,0.0))
+  Gravar 'data\tectonic\worldgen\density_function\noise\continent\erosion_raw.json' ('{"type":"minecraft:flat_cache","argument":' + (Op 'max' (Op 'min' (Op 'min' $baseEro $cordEro) $macEro) $costaEro) + '}')  # Escala do ruido de erosao/cristas: o padrao do Tectonic (0.25) faz feicoes de uns 4000 blocos, maiores que o
+  # nosso mapa inteiro (3400): o mundo saiu um plano uniforme ao nivel do mar. Maior = feicoes menores.
+  $cfgTect = Join-Path $srv 'config\tectonic.json'
+  if (Test-Path -LiteralPath $cfgTect) {
+    $c = [System.IO.File]::ReadAllText($cfgTect)
+    $c = [regex]::Replace($c, '("erosion_scale"\s*:\s*)[-0-9.eE]+', '${1}1.0')
+    $c = [regex]::Replace($c, '("ridge_scale"\s*:\s*)[-0-9.eE]+', '${1}0.6')
+    $c = [regex]::Replace($c, '("jungle_pillars"\s*:\s*)(true|false)', '${1}false')
+    [System.IO.File]::WriteAllText($cfgTect, $c, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "Tectonic: erosion_scale 1.0 e ridge_scale 0.6 gravados em config\tectonic.json"
+  } else {
+    Write-Warning "config\tectonic.json ainda nao existe (ele nasce no primeiro boot com o Tectonic): rode o sorteio de novo depois do primeiro boot."
+  }
+}
 # ---------- umidade realista ----------
 # O jogo sorteia seco/umido com um ruido solto (deserto colado em selva). Aqui a umidade segue
 # a Terra: (1) latitude - chuvoso no equador (centro do mapa), faixa seca nos subtropicos,
 # umido nas latitudes medias e seco nos polos (bordas norte/sul); (2) continentalidade - o
 # interior dos continentes e mais seco que o litoral (ilhas sao umidas). Um pouco do ruido
 # original continua, para os biomas nao virarem faixas retas.
-# Combina com o clima do Temperature Bands com posShift 0 (quente em Z=0, frio em Z=+-1100),
+# Combina com o clima do Temperature Bands com posShift 0 (quente em Z=0, frio em Z=+-MapaZ),
 # que o novo_mundo.ps1 e o previa_mundo.ps1 ajustam.
 $UmidadeRuido = 0.35
 Gravar 'data\riqueza\worldgen\density_function\latitude.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:abs","argument":' + (Op 'mul' (Gradiente 'z' -4000 4000 -4000 4000) (Num (1.0 / $MapaZ))) + '}}')
@@ -501,20 +665,34 @@ Gravar 'data\minecraft\worldgen\density_function\overworld\vegetation.json' ('{"
 # A erosao decide se o terreno e plano (erosao alta) ou montanhoso (erosao baixa). O Terralith
 # deriva o relevo e os biomas da "base_erosion"; aqui ela e comprimida e puxada para cima:
 # montanhas altas ficam raras, colinas e planicies comuns. Ajuste nos dois numeros abaixo.
-$ErosaoFator = 0.65   # 1 = jogo normal; menor = menos variacao
-$ErosaoBase  = 0.2    # 0 = jogo normal; maior = mais plano
+$ErosaoFator = 0.5    # 1 = jogo normal; menor = menos variacao
+$ErosaoBase  = 0.12   # 0 = jogo normal; maior = mais plano
 $ruidoErosao = Op 'mul' (Num $ErosaoFator) '{"type":"minecraft:shifted_noise","noise":"minecraft:erosion","shift_x":"minecraft:shift_x","shift_y":0.0,"shift_z":"minecraft:shift_z","xz_scale":0.4,"y_scale":0.0}'
-$eroCord   = Spline 'riqueza:cordilheira' @(@(0.0,-1.0), @(0.7,-0.7), @(1.0,0.0), @(1.4,0.0))
-$eroLitoral = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.0), @(0.72,0.0), @(0.88,0.35), @(1.0,0.35), @(1.12,0.0))
-Gravar 'data\minecraft\worldgen\density_function\overworld\base_erosion.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:clamp","input":' + (Op 'add' (Op 'add' (Num $ErosaoBase) $ruidoErosao) (Op 'add' (Op 'add' (Op 'min' $eroCord $mascara) $eroLitoral) (Spline 'riqueza:macico' @(@(0.0,-0.8), @(0.8,-0.4), @(1.1,0.0), @(2.0,0.0))))) + ',"min":-1.0,"max":1.0}}')
+$eroCord   = Spline 'riqueza:cordilheira' @(@(0.0,-0.65), @(0.35,-0.62), @(0.7,-0.45), @(1.0,-0.28), @(1.6,0.0), @(2.2,0.0))   # espinha de picos (erosao <= -0.78) no centro, encostas longas e suaves
+$eroLitoral = Spline 'riqueza:ilhas_distancia' @(@(0.0,0.0), @(0.74,0.0), @(0.80,0.85), @(1.05,0.85), @(1.25,0.0))   # erosao alta na costa: terreno plano (praia, pantano)
+# Terralith: arcos e espinhos (arch/total e spikes/tendrils) viram pedacos de rocha flutuando quando a erosao e a
+# continentalidade passam pela faixa deles (clima quente + montanha). Aqui ficam desligados; as dunas continuam.
+Gravar 'data\terralith\worldgen\density_function\overworld\arch\total.json' '{"type":"minecraft:constant","argument":-64.0}'
+Gravar 'data\terralith\worldgen\density_function\overworld\spikes\tendrils.json' '{"type":"minecraft:constant","argument":-64.0}'
+# Terreno liso e realista: o ruido 3D do jogo (base_3d_noise) cria morros de +-10 blocos em qualquer lugar,
+# desnivel miudo, balancos e buracos. Aqui ele e reduzido (Rugosidade3D); o relevo grande continua vindo
+# da continentalidade/erosao.
+if (-not $usaTectonic) { Gravar 'data\minecraft\worldgen\density_function\overworld\base_3d_noise.json' ('{"type":"minecraft:mul","argument1":' + (Num $Rugosidade3D) + ',"argument2":{"type":"minecraft:old_blended_noise","smear_scale_multiplier":8.0,"xz_factor":80.0,"xz_scale":0.25,"y_factor":160.0,"y_scale":0.125}}') }
+Gravar 'data\minecraft\worldgen\density_function\overworld\base_erosion.json' ('{"type":"minecraft:flat_cache","argument":{"type":"minecraft:clamp","input":' + (Op 'add' ('{"type":"minecraft:clamp","input":' + (Op 'add' (Num $ErosaoBase) $ruidoErosao) + ',"min":-0.2,"max":0.25}') (Op 'add' (Op 'add' (Op 'max' $eroCord $mascaraEro) $eroLitoral) (Op 'max' (Spline 'riqueza:macico' @(@(0.0,-0.7), @(0.6,-0.6), @(1.3,-0.25), @(2.0,0.0), @(2.6,0.0))) $mascaraEro))) + ',"min":-1.0,"max":1.0}}')
 
 # a semente do mundo tambem decide o litoral e o relevo: fica igual a semente do sorteio,
 # para o mapa sair igual a previa (previa_mundo.ps1) com a mesma semente
 $props = Join-Path $srv 'server.properties'
 if (Test-Path -LiteralPath $props) {
   $txt = [System.IO.File]::ReadAllText($props)
-  $txt = [regex]::Replace($txt, '(?m)^level-seed=.*$', "level-seed=$Semente")
+  if ($txt -match '(?m)^level-seed=') {
+    $txt = [regex]::Replace($txt, '(?m)^level-seed=[^\r\n]*', "level-seed=$Semente")
+  } else {
+    $txt = $txt.TrimEnd("`r", "`n") + "`r`nlevel-seed=$Semente`r`n"
+  }
   [System.IO.File]::WriteAllText($props, $txt, $utf8)
+} else {
+  Write-Warning "server.properties nao encontrado: ajuste level-seed=$Semente a mao, senao o mundo nao bate com o sorteio."
 }
 
 # ---------- biomas realistas ----------
@@ -545,11 +723,14 @@ $zip = [System.IO.Compression.ZipFile]::OpenRead($jarT.FullName)
 try {
   $leitor = New-Object System.IO.StreamReader($zip.GetEntry('data/minecraft/dimension/overworld.json').Open())
   $dimensao = $leitor.ReadToEnd(); $leitor.Close()
+  $leitor = New-Object System.IO.StreamReader($zip.GetEntry('data/minecraft/worldgen/density_function/overworld/caves/entrances.json').Open())
+  $entradas = $leitor.ReadToEnd(); $leitor.Close()
 } finally { $zip.Dispose() }
 foreach ($b in $trocas.Keys) {
   $id = if ($b.Contains(':')) { $b } else { 'terralith:' + $b }
   $dimensao = $dimensao.Replace('"' + $id + '"', '"' + $trocas[$b] + '"')
 }
+if ($dimensao -notmatch '"terralith:') { Write-Warning "O overworld.json lido do Terralith parece vazio ou diferente do esperado." }
 # ---------- clima realista na lista de biomas ----------
 # No jogo base a faixa mais quente e sempre deserto, e selva so nasce na faixa morna.
 # Aqui: quente + umido vira selva/floresta tropical (equador); morno + muito seco vira deserto
@@ -591,8 +772,19 @@ $dimensao = [regex]::Replace($dimensao, '"biome"\s*:\s*"([^"]+)"(\s*,\s*"paramet
   }
   if ($novo) { '"biome": "' + $novo + '"' + $m.Groups[2].Value + $par + '}' } else { $m.Value }
 }, [System.Text.RegularExpressions.RegexOptions]::Singleline)
+if (($contClima.selva + $contClima.meio + $contClima.deserto) -eq 0 -or ([regex]::Matches($dimensao, '"biome"\s*:')).Count -lt 100) {
+  Write-Warning "Nenhuma troca de clima casou (versao diferente do Terralith?). O mapa sairia sem selva/savana/deserto corrigidos."
+}
 Write-Host "Clima: $($contClima.selva) pontos viraram selva, $($contClima.meio) savana/selva rala, $($contClima.deserto) deserto subtropical"
 Gravar 'data\minecraft\dimension\overworld.json' $dimensao
+
+# ---------- menos buracos na superficie ----------
+# Entradas de caverna (Terralith): o limite sobe de 0.37 para 0.5, so as mais fortes sobram.
+$entradas2 = [regex]::Replace($entradas, '("argument1"\s*:\s*)0\.37\b', '${1}0.5')
+if ($entradas2 -eq $entradas) { Write-Warning "Constante 0.37 das entradas de caverna nao encontrada (versao diferente do Terralith?); entradas ficam como estao." }
+else { Gravar 'data\minecraft\worldgen\density_function\overworld\caves\entrances.json' $entradas2 }
+# Tuneis de caverna do jogo (carver): probabilidade 0.15 -> 0.08 e nao passam de Y 120 (menos furos nas montanhas).
+Gravar 'data\minecraft\worldgen\configured_carver\cave.json' '{"type":"minecraft:cave","config":{"probability":0.08,"y":{"type":"minecraft:uniform","min_inclusive":{"above_bottom":8},"max_inclusive":{"absolute":120}},"yScale":{"type":"minecraft:uniform","value":{"min_inclusive":0.1,"max_exclusive":0.9}},"lava_level":{"above_bottom":8},"replaceable":"#minecraft:overworld_carver_replaceables","horizontal_radius_multiplier":{"type":"minecraft:uniform","value":{"min_inclusive":0.7,"max_exclusive":1.4}},"vertical_radius_multiplier":{"type":"minecraft:uniform","value":{"min_inclusive":0.8,"max_exclusive":1.3}},"floor_level":{"type":"minecraft:uniform","value":{"min_inclusive":-1.0,"max_exclusive":-0.4}}}}'
 
 # ---------- plantacoes e frutas dos mods extras ----------
 # Cada uma so nasce nos grupos sorteados. O arquivo original e lido do jar e so o bioma muda.
@@ -610,7 +802,7 @@ $extras = [ordered]@{
   supplementaries = [ordered]@{ wild_flax='temperado' }
 }
 foreach ($modid in $extras.Keys) {
-  $jarX = Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter '*.jar' | Where-Object { $_.Name -match ('^' + $modid.Replace('_','[_-]?') + '[-_]') } | Select-Object -First 1
+  $jarX = Get-ChildItem -LiteralPath (Join-Path $srv 'mods') -Filter '*.jar' | Where-Object { $_.Name -match ('^' + $modid.Replace('_','[_-]?') + '[-_]') -and $_.Name -notmatch 'squared' } | Select-Object -First 1
   if (-not $jarX) { Write-Host "aviso: jar de $modid nao encontrado, pulando"; continue }
   $zip = [System.IO.Compression.ZipFile]::OpenRead($jarX.FullName)
   try {
@@ -634,7 +826,9 @@ Gravar 'data\expandeddelight\forge\biome_modifier\salt_ore.json' '{ "type": "for
 $linhas = @()
 $linhas += "SORTEIO DE RIQUEZA  (semente do sorteio: $Semente)"
 $linhas += "Comuns: pobre=$DensidadePobre rica=$DensidadeRica, $GruposPorRecurso grupos | Raros: pobre=$DensidadePobreRaros rica=$DensidadeRaros, $GruposRaros grupos"
-$linhas += "Mapa: $NumContinentes continentes e $nIlhas ilhas (semente do mundo = $Semente)"
+$linhas += "Cordilheiras: $nCord (de $NumContinentes continentes), macicos de pico: $nMacicos"
+$linhas += "Relevo: $(if ($usaTectonic) { 'Tectonic' } else { 'Terralith (sem Tectonic)' })"
+$linhas += "Mapa: $NumContinentes continentes e $nIlhas ilhas ($nPolares polares), terra estimada $([Math]::Round(100 * $terraAtual, 1))%, mapa ${MapaX}x${MapaZ} (semente do mundo = $Semente, versao do sorteador $VersaoSorteio)"
 $linhas += "  " + (($lobulos | ForEach-Object { "$($_.dono)($([int]$_.x),$([int]$_.z))" }) -join ' ')
 $linhas += ""
 $linhas += "RECURSO -> grupos de biomas ricos"

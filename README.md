@@ -115,6 +115,13 @@ Definido em `kubejs/data/totalen_peso/functions/aplicar.mcfunction`:
 ### 🍖 Apodrecimento (Spoiled)
 Datapack `kubejs/data/totalen_spoil/` com 5 categorias de prazo: `perishable`, `prepared`, `preserved`, `standard` e `tomato`. Barris reduzem a taxa de apodrecimento a **25%**.
 
+### 🌡️ Frio e calor (Tough As Nails)
+A temperatura está **ligada** (`config/toughasnails/temperature.toml`, `enable_temperature = true`; o mesmo arquivo vai no modpack). Níveis: gelado, frio, neutro, quente e muito quente.
+- **Bioma:** cada bioma está numa lista (`kubejs/data/toughasnails/tags/worldgen/biome/`). Todos os biomas do Terralith estão listados; o que não está em lista usa a temperatura base dele. Abaixo da superfície (Y 50 e abaixo do solo) é sempre neutro.
+- **Roupa:** cada peça das listas `heating_armor` (aquece) e `cooling_armor` (refresca), em `kubejs/data/toughasnails/tags/items/`, conta 1; **2 peças = 1 nível**, 4 peças = 2 níveis (1 peça sozinha não faz nada). Aquecem: armadura de lã, **couro**, casacos, sobretudos, jaquetas e o *papakha* do Colonial Clothing. Refrescam: armadura de folha, camisa, colete e chapéus (*sunhat*, *slouch*, tricórnio, *sugarloaf*) do Colonial Clothing e o capacete de durian. Calças, culotes, *morion* e *shako* não mudam nada.
+- **Ajustar:** edite os `.json` dessas pastas. As listas de roupa valem com `/reload`; as de bioma e o liga/desliga da temperatura exigem **reiniciar o servidor**.
+- **Nether e End:** seguem as listas do próprio mod (o Nether é muito quente).
+
 ---
 
 ## 🎲 Sortear um mundo novo

@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "colonial_clothing:shirt_chestplate",
+    "colonial_clothing:slouch_hat_black_helmet",
+    "colonial_clothing:slouch_hat_brown_helmet",
+    "colonial_clothing:slouch_hat_grey_helmet",
+    "colonial_clothing:sugarloaf_hat_black_helmet",
+    "colonial_clothing:sugarloaf_hat_gold_helmet",
+    "colonial_clothing:sugarloaf_hat_silver_helmet",
+    "colonial_clothing:sunhat_black_helmet",
+    "colonial_clothing:sunhat_brown_helmet",
+    "colonial_clothing:sunhat_grey_helmet",
+    "colonial_clothing:sunhat_kraken_helmet",
+    "colonial_clothing:sunhat_yellow_helmet",
+    "colonial_clothing:tricorn_hat_brown_helmet",
+    "colonial_clothing:tricorn_hat_grey_helmet",
+    "colonial_clothing:tricorn_hat_white_helmet",
+    "colonial_clothing:tricorn_hat_yellow_helmet",
+    "colonial_clothing:vest_black_chestplate",
+    "colonial_clothing:vest_blue_chestplate",
+    "colonial_clothing:vest_brown_chestplate",
+    "colonial_clothing:vest_green_chestplate",
+    "colonial_clothing:vest_grey_chestplate",
+    "colonial_clothing:vest_yellow_chestplate",
+    "fruitsdelight:durian_helmet"
+  ]
+}

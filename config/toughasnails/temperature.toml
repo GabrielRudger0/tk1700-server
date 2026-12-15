@@ -49,7 +49,7 @@
 
 [toggles]
 	#Enable or disable temperature.
-	enable_temperature = false
+	enable_temperature = true
 
 [time]
 	#Amount to change the temperature at night when the original temperature is hot.

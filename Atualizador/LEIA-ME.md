@@ -77,3 +77,5 @@ Se o repositório virar privado, coloque um token do GitHub (permissão de leitu
 
 ## Gerar o .exe de novo
 `construir_exe.bat` gera os dois .exe com ícone (precisa de Python 3.10+). Código em `atualizador.py`; ícones em `icones\gerar_icones.py`.
+
+**Publicar uma nova versão do programa (um comando):** dentro do clone do servidor, `.\Atualizador\publicar_atualizador.ps1` (use `-Modpack <pasta>` se o clone do modpack não estiver ao lado). Ele confere os dois clones, roda os testes, compila os dois .exe, testa os executáveis, e, depois que você confirmar, commita e envia o .exe para a raiz de cada repositório e gera os dois .zip em `Downloads\TK1700_Pacotes`. Para qualquer falha ele para antes de publicar. `-SemPush` compila sem enviar nada.

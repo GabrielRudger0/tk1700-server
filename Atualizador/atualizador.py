@@ -37,7 +37,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSAO = "1.3"
+VERSAO = "1.3.1"
 ARQ_VERSAO = "versao.txt"
 ARQ_REMOVIDOS = "removidos.txt"
 ARQ_AVISO = "aviso.txt"
@@ -77,6 +77,8 @@ PERFIS = {
         "marcas_pasta": ("mods", "config", "options.txt", "saves", "launcher_profiles.json"),
         "outro_repo": "GabrielRudger0/tk1700-server",
         "outro_nome": "servidor",
+        # no modpack os mods de geração têm de ser iguais aos do servidor para conseguir entrar; o relevo é do servidor
+        "geracao_padrao": True,
     },
 }
 REPO = ARQ_MANIFESTO = PASTAS = RAIZ = PROTEGIDOS = PERFIL = None
@@ -1026,7 +1028,7 @@ def principal():
         pausa()
         return 0
 
-    if geracao:
+    if geracao and not PERFIL.get("geracao_padrao"):
         saida("\nATENÇÃO: há mudanças que afetam a GERAÇÃO DO MUNDO "
               f"({len(geracao)} arquivo(s)). Aplicadas no meio do jogo, criam degraus no relevo\n"
               "entre as áreas já exploradas e as novas. Em mundo novo, sem problema.")

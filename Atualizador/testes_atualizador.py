@@ -263,6 +263,13 @@ class Revisao(Base):
             shutil.rmtree(falsa, ignore_errors=True)
 
 
+class Perfis(unittest.TestCase):
+    def test_modpack_inclui_geracao_sem_perguntar_e_servidor_nao(self):
+        self.assertTrue(a.PERFIS["modpack"].get("geracao_padrao"))
+        self.assertFalse(a.PERFIS["servidor"].get("geracao_padrao"))
+        self.assertTrue(a.combina("mods/terralith_1.jar", a.GERACAO))  # continua marcado, só não pergunta
+
+
 class Versoes(unittest.TestCase):
     def test_ordem_numerica_e_filtro_de_tags(self):
         real = a.api

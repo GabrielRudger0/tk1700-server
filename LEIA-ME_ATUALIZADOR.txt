@@ -1,0 +1,37 @@
+﻿ATUALIZADOR DO SERVIDOR TK1700
+==============================
+
+PARA QUE SERVE
+  Deixa o servidor igual à versão mais recente liberada, baixando só o que mudou (mods, configurações, scripts).
+  NUNCA mexe no mundo (pasta world), nem em ops.json, whitelist.json, server.properties, user_jvm_args.txt e eula.txt.
+
+ANTES DE USAR
+  1. DESLIGUE o servidor (feche a janela dele). O programa se recusa a rodar com o servidor ligado.
+  2. Copie AtualizadorTK1700.exe e DESFAZER_ULTIMA_ATUALIZACAO.bat para a pasta do servidor:
+     a mesma pasta onde estão o run.bat e a pasta "mods".
+     (Não rode da pasta Downloads, Área de Trabalho ou Documentos: o programa recusa.)
+
+PASSO A PASSO
+  3. Dê dois cliques em AtualizadorTK1700.exe. Ele mostra a versão instalada, a disponível e o que vai mudar.
+  4. Responda às perguntas:
+       "Aplicar também essas mudanças?" (geração do mundo)  -> N, a não ser que o mundo seja NOVO.
+            Essas mudanças alteram o relevo e criam "degraus" entre a parte já explorada e a nova.
+       "Apagar os mods extras?"                              -> N, se não tiver certeza.
+       "Aplicar a atualização?"                              -> S (ou Enter).
+  5. Espere aparecer "Pronto!". Pode ligar o servidor.
+  6. Se aparecer "AVISO DO MANTENEDOR", leia antes de ligar.
+
+IMPORTANTE
+  - Servidor e modpack dos jogadores precisam estar na MESMA versão. O programa avisa se estiverem diferentes.
+  - Se o programa disser que "os arquivos estão em uso", o servidor (ou o jogo) ainda está aberto. Feche e tente de novo.
+
+SE O WINDOWS OU O ANTIVIRUS AVISAR
+  O programa não tem assinatura digital paga, então o Windows pode mostrar "O Windows protegeu o seu PC".
+  Clique em "Mais informações" e depois em "Executar assim mesmo". Se o antivírus bloquear, libere o arquivo
+  (ele só fala com o GitHub do TK1700 e mexe nas pastas descritas acima).
+
+SE ALGO DER ERRADO
+  - Dê dois cliques em DESFAZER_ULTIMA_ATUALIZACAO.bat: volta tudo ao que era antes da última atualização.
+  - Os arquivos trocados ou apagados ficam guardados na pasta _backup_atualizador (as 5 últimas atualizações).
+  - O programa escreve o que fez em atualizador.log. Se aparecer "ERRO", mande esse arquivo e uma foto da tela para o administrador.
+  - Se a janela fechar ou o PC desligar no meio, é só abrir o programa de novo: ele restaura sozinho e continua.

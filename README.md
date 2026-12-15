@@ -99,11 +99,8 @@ Scripts em `kubejs/server_scripts/`. Use `/reload` para aplicar mudanças.
 | **`apodrecer_extras.js`** | Faz as comidas de Delightful, Expanded Delight, Corn Delight, Fruits Delight e Naturalist apodrecerem no prazo padrão |
 | **`borda_auto.js`** | Define a borda do mundo (2400) na primeira vez que um mundo novo é ligado |
 | **`limite_mapa.js`** | Limite do mapa: leste-oeste ±1200, norte-sul ±1100 |
-| **`doencas_pos_boot.js`** | Conserta o *disease* com o Recruits: o *disease* cria as doenças ao carregar o mundo, mas o Recruits ainda não está pronto e o comando falha. O script espera ~10 s depois de ligar e cria as doenças se o mundo ficou sem nenhuma |
 | **`contagem_mobs.js`** | `/tkmobs` (OP) conta os mobs carregados no overworld por categoria e tipo; `/tkmobs perto` conta num raio de 128 blocos de cada jogador. Só lê, não muda nada |
 | **`receitas_extras.js`** | Receitas para itens sem receita: padrões de estandarte no cortador de pedra (papel), bola de fogo e tinta no lugar do fragmento de prismarinho nas roupas *kraken* |
-
-Em `kubejs/startup_scripts/`, o **`doencas_sem_trava.js`** impede que mobs peguem doença do *disease*: um mob doente sem jogador por perto fazia o mod entrar em loop e o servidor travava (watchdog de 60 s). Mobs que já estavam doentes são curados ao carregar. Exige reiniciar o servidor.
 
 ### ⚖️ Peso (KG Weight)
 Definido em `kubejs/data/totalen_peso/functions/aplicar.mcfunction`:
@@ -238,7 +235,6 @@ Em mundo já criado, o arquivo que vale é `world/serverconfig/<mod>-server.toml
 | **Inventory Lock** | 1.0.2 | Começa com **18 slots** liberados |
 | **Naturalist** | 4.0.3 | Nova fauna |
 | **DragN's Livestock Overhaul** | 3.9.4 | Reformulação dos animais de fazenda |
-| **disease** | 11 | Doenças (o jar não traz descrição) |
 
 ### 🍽️ Culinária
 **Farmer's Delight** 1.3.4 · **Delightful** 3.8.1 · **Expanded Delight** 0.3.2 · **Fruits Delight** 1.1.4 · **Corn Delight** 1.2.11 · **Craftable Slime Balls** 1.0.0
@@ -279,7 +275,6 @@ O pacote do **servidor** leva o mundo, whitelist e ops, e deixa de fora logs, o 
 - **Jogador não entra** → falta o nick na whitelist: `whitelist add <nick>`.
 - **Sem voz** → libere a porta UDP `24454`.
 - **Lag** → rode `/spark profiler` e veja o relatório.
-- **Log com `NullPointerException` em `FactionEvents.onTypeCommandEvent` ao ligar** → é esperado: o *disease* roda comandos ao carregar o mundo, antes de o Recruits estar pronto. O `doencas_pos_boot.js` cria as doenças depois (procure `[doencas_pos_boot] doencas criadas` no log do KubeJS). Os erros em si podem ficar.
 - **Erros do *DragN's Livestock Overhaul* no log** (`tfc:`, `medievalembroidery:`, itens desconhecidos) → ele traz receitas, loot e avanços para mods que não estão no servidor. Só as partes que dependem desses mods são ignoradas.
 - **Pesos não aplicados** → o 1º jogador precisa entrar com a **mão vazia** num mundo novo.
 

@@ -5,7 +5,7 @@
 // A flag _v4 faz mundos que ficaram sem a borda (ou com a antiga) receberem a nova uma vez.
 //
 // IMPORTANTE: nao usar "worldborder" por comando aqui. O Villager Recruits ainda nao guardou o servidor
-// quando o KubeJS carrega (ver doencas_pos_boot.js) e o evento de comando dele lanca NullPointerException:
+// quando o KubeJS carrega (isso so acontece em ServerStartingEvent) e o evento de comando dele lanca NullPointerException:
 // o comando e cancelado em silencio e a borda ficava no padrao (60 milhoes). Por isso a borda e definida
 // direto na API, alguns segundos depois do boot, e a flag so e gravada se o tamanho conferir.
 const BORDA_TAMANHO = 3400

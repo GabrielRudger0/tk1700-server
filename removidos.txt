@@ -1,0 +1,4 @@
+# Mod de doencas (disease) retirado na versao 1.2
+mods/disease-11-forge-1.20.1.jar
+kubejs/server_scripts/doencas_pos_boot.js
+kubejs/startup_scripts/doencas_sem_trava.js

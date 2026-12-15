@@ -1,3 +1,5 @@
-1.0
-Primeira versão numerada
-Atualizador automático disponível
+1.1
+Frio e calor ligados (Tough As Nails)
+Biomas do Terralith classificados em gelado/frio/neutro/quente/muito quente
+Roupas coloniais, couro e lã protegem do frio
+camisa, colete e chapéus refrescam

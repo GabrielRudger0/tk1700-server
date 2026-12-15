@@ -1,0 +1,3 @@
+1.0
+Primeira versão numerada
+Atualizador automático disponível

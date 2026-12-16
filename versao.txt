@@ -1,2 +1,2 @@
-1.3
-Injetor de minério
+1.4
+Backup automático a cada 20 minutos

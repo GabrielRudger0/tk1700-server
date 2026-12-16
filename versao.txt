@@ -1,2 +1,2 @@
-1.2
-Mod de doencas removido
+1.3
+Injetor de minério
